@@ -427,6 +427,8 @@ footer.ticker { contain: layout paint; }
 .lessons-rows .card { justify-content: center; }
 /* משנה יומית */
 .halacha.mishna .x p { margin: 0 0 .5em; }
+/* משנה יומית – משנה אחת בשקופית, בגופן גדול (מוקטן אוטומטית אם ארוכה) */
+.halacha.mishna.len-s .x { font-size: 66px; } .halacha.mishna.len-m .x { font-size: 58px; } .halacha.mishna.len-l .x { font-size: 50px; } .halacha.mishna.len-xl .x { font-size: 44px; }
 .halacha.mishna .x p:last-child { margin-bottom: 0; }
 .halacha.mishna .ml { font-family: var(--body); font-weight: 800; font-size: .7em; color: var(--next-ink); background: color-mix(in srgb, var(--gold) 14%, transparent); padding: 2px 14px; border-radius: 999px; margin-inline-end: 8px; white-space: nowrap; vertical-align: middle; }
 /* דפדוף ידני – מונה קטן שמופיע לרגע */

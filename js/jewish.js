@@ -378,11 +378,14 @@ export function moladInfo(sat) {
   if (prev.getDate() === 30) rc.push(prev);
   rc.push(d);
   const civ = (h) => { const g = h.greg(); return `${g.getDate()}.${g.getMonth() + 1}`; };
+  // שמות יום להכרזה: "יום השישי", "שבת קודש" (ולא "יום שישי" / "יום שבת")
+  const full = (d) => (d === 6 ? 'שבת קודש' : `יום ${d === 5 ? 'השישי' : DAY_NAMES[d]}`);
+  const inDay = (d) => (d === 6 ? 'בשבת קודש' : `ב${full(d)}`);
   return {
-    month, dow: m.getDow(), dayName: DAY_NAMES[m.getDow()],
+    month, dow: m.getDow(), dayName: DAY_NAMES[m.getDow()], dayFull: full(m.getDow()),
     hour: m.getHour(), minutes: m.getMinutes(), chalakim: m.getChalakim(), chalakimHe: m.getChalakim() ? gematriya(m.getChalakim()) : '',
     time: `${String(m.getHour()).padStart(2, '0')}:${String(m.getMinutes()).padStart(2, '0')}`,
-    rc: rc.map((h) => ({ dayName: DAY_NAMES[h.getDay()], heb: renderHeb(h), civil: civ(h) })),
+    rc: rc.map((h) => ({ dayName: DAY_NAMES[h.getDay()], dayFull: full(h.getDay()), dayIn: inDay(h.getDay()), heb: renderHeb(h), civil: civ(h) })),
   };
 }
 

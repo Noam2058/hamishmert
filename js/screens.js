@@ -401,11 +401,11 @@ export const SCREENS = {
     const sh = ctx.day.shabbat;
     if (!sh.mevarchim?.length || !sh.date) return null;
     let m; try { m = moladInfo(sh.date); } catch { return null; }
-    const rcDays = m.rc.length > 1 ? `ביום ${m.rc[0].dayName} וביום ${m.rc[1].dayName}` : `ביום ${m.rc[0].dayName}`;
+    const rcDays = m.rc.map((r) => r.dayIn).join(' ו');
     return `${title(`שבת מברכים – חודש ${m.month}`)}
       <div class="grid g2 molad">
         <section class="card"><h3>המולד</h3><div class="body mo">
-          <div class="mo-day">יום ${esc(m.dayName)}</div>
+          <div class="mo-day">${esc(m.dayFull)}</div>
           <div class="time">${esc(m.time)}</div>
           ${m.chalakim ? `<div class="mo-ch">ו־${esc(m.chalakimHe)} חלקים</div>` : ''}
           <div class="mo-note">לפי שעון ירושלים</div></div></section>
@@ -604,8 +604,8 @@ export const SCREENS = {
         <div class="src">${esc(src)}${cut ? ' · ההמשך בספר' : ''}</div></section>`;
     };
     const total = m.items.reduce((a, x) => a + plainLen(x.text), 0);
-    // שתי משניות קצרות – בשקופית אחת; ארוכות – כל משנה בשקופית משלה
-    if (total <= 560) return card(m.items, m.source);
+    // כל משנה בשקופית משלה (גופן גדול יותר)
+    void total;
     return m.items.map((x) => card([x], `משנה · ${m.seder ? `סדר ${m.seder} · ` : ''}מסכת ${x.tractate} · פרק ${x.perekHe} · משנה ${x.mishnaHe}`));
   },
 

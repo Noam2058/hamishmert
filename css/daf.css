@@ -256,7 +256,7 @@ main#screens { padding: 20px 70px 16px; }
 .tp-times div { font: 600 32px var(--display); color: var(--ink-2); }
 .tp-times b { font: 900 46px var(--display); color: var(--ink); margin-inline-start: 12px; }
 .tp-chips { font: 700 30px var(--display); color: var(--rub); }
-.tp-base { position: absolute; bottom: 4.5%; left: 18%; right: 18%; text-align: center; font: 800 34px var(--display); color: var(--ink); }
+.tp-base { position: absolute; bottom: 7.2%; left: 18%; right: 18%; text-align: center; font: 800 34px var(--display); color: var(--ink); }
 
 /* ---------- איזון אנכי וגדלים לטלוויזיה ---------- */
 .screen > .grid, .screen > .hero, .screen > .ann-grid, .screen > .mem-grid { align-content: center; }

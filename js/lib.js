@@ -1,13 +1,14 @@
-// ספריות חיצוניות – גרסאות נעולות. ה-Service Worker שומר אותן לעבודה בלי אינטרנט.
-export * from 'https://cdn.jsdelivr.net/npm/@hebcal/core@5.10.1/+esm';
-export { getLeyningOnDate } from 'https://cdn.jsdelivr.net/npm/@hebcal/leyning@8.2.9/+esm';
+// ספריות חיצוניות – ארוזות מקומית בתיקיית vendor (hebcal core 5.10.1, leyning 8.2.9, learning 5.1.2, supabase-js 2.45.4),
+// כדי שהלוח לא יהיה תלוי בשרת CDN חיצוני. ה-Service Worker שומר אותן לעבודה בלי אינטרנט.
+export * from '../vendor/hebcal.js';
+export { getLeyningOnDate } from '../vendor/hebcal.js';
 // הלימוד היומי – ישירות מהמחלקות (הרישום ב-DailyLearning נעשה בעותק אחר של הספרייה ולכן לא עובד)
 export {
   DafYomiEvent, MishnaYomiIndex, MishnaYomiEvent, NachYomiIndex, NachYomiEvent,
   dailyRambam1, DailyRambamEvent, chofetzChaim, ChofetzChaimEvent, dailyPsalms, PsalmsEvent,
-} from 'https://cdn.jsdelivr.net/npm/@hebcal/learning@5.1.2/+esm';
+} from '../vendor/hebcal.js';
 
 export async function loadSupabase() {
-  const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+  const mod = await import('../vendor/supabase.js');
   return mod.createClient;
 }

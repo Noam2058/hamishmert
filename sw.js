@@ -1,11 +1,7 @@
 // Service Worker: שומר את קוד הלוח, הספריות והגופנים כדי שהלוח יעבוד גם בלי אינטרנט.
-const VERSION = 'shulboard-v15';
+const VERSION = 'shulboard-v16';
 // ספריות חיצוניות – נשמרות כבר בהתקנה, כדי שהלוח יעלה גם בלי אינטרנט
 const CDN = [
-  'https://cdn.jsdelivr.net/npm/@hebcal/core@5.10.1/+esm',
-  'https://cdn.jsdelivr.net/npm/@hebcal/leyning@8.2.9/+esm',
-  'https://cdn.jsdelivr.net/npm/@hebcal/learning@5.1.2/+esm',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm',
   'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@500;600;700;800&family=Suez+One&display=swap',
 ];
 const SHELL = [
@@ -13,6 +9,7 @@ const SHELL = [
   './css/board.css', './css/mobile.css',
   './js/board.js', './js/build.js', './js/mobile.js', './js/jewish.js', './js/prayers.js', './js/screens.js',
   './js/store.js', './js/defaults.js', './js/lib.js', './js/art.js', './js/scenes.js', './js/halacha-sa.js', './js/ann.js', './js/mishna.js', './js/holidays.js', './data/netz-chai.json',
+  './vendor/hebcal.js', './vendor/supabase.js',
 ];
 
 self.addEventListener('install', (e) => {

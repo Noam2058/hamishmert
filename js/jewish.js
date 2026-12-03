@@ -143,7 +143,14 @@ const BOOKS = {
   'Ezekiel': 'יחזקאל', 'Hosea': 'הושע', 'Joel': 'יואל', 'Amos': 'עמוס', 'Obadiah': 'עובדיה',
   'Jonah': 'יונה', 'Micah': 'מיכה', 'Nahum': 'נחום', 'Habakkuk': 'חבקוק', 'Zephaniah': 'צפניה',
   'Haggai': 'חגי', 'Zechariah': 'זכריה', 'Malachi': 'מלאכי',
+  'Psalms': 'תהלים', 'Proverbs': 'משלי', 'Job': 'איוב', 'Song of Songs': 'שיר השירים', 'Ruth': 'רות',
+  'Lamentations': 'איכה', 'Ecclesiastes': 'קהלת', 'Esther': 'אסתר', 'Daniel': 'דניאל', 'Ezra': 'עזרא',
+  'Nehemiah': 'נחמיה', 'I Chronicles': 'דברי הימים א׳', 'II Chronicles': 'דברי הימים ב׳',
+  'Genesis': 'בראשית', 'Exodus': 'שמות', 'Leviticus': 'ויקרא', 'Numbers': 'במדבר', 'Deuteronomy': 'דברים',
 };
+// שמות ספרים שנשארו באנגלית (נ"ך יומי, תהלים) – לעברית
+const BOOK_RE = new RegExp(`\\b(${Object.keys(BOOKS).sort((a, b) => b.length - a.length).join('|')})\\b`, 'g');
+const booksHe = (t) => t.replace(BOOK_RE, (m) => BOOKS[m]);
 
 export function haftarahHe(str) {
   if (!str) return '';
@@ -415,8 +422,9 @@ export function dailyLearning(hd, enabled) {
     if (!enabled && !['dafYomi', 'mishnaYomi'].includes(key)) continue;
     try {
       const ev = LEARN_EV[key](hd);
-      const text = noNikud(ev.render(HE)).replace(/^[^:\d]+:\s*/, '')
+      let text = booksHe(noNikud(ev.render(HE))).replace(/^[^:\d]+:\s*/, '')
         .replace(/(\d+)\.(\d+)/g, '$1:$2').replace(/\d+/g, (n) => gematriya(+n));
+      if (key === 'psalms') text = text.replace(/^תהלים\s*/, ''); // הכותרת כבר "תהלים"
       if (text) out.push({ key, label, text });
     } catch (e) { console.warn('learning', key, e); }
   }

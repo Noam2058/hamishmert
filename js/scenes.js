@@ -774,10 +774,10 @@ export const sceneDiag = { ok: 0, fail: 0, last: '', disk: 0 };
 let SCENE_VER = BUILD; // מהעלייה הראשונה – כדי שגם הרקע של השקופית הראשונה יגיע מהמטמון
 export function setSceneVersion(v) { SCENE_VER = String(v || ''); }
 const diskKey = (k) => `./__scene/${encodeURIComponent(k)}?v=${SCENE_VER}`;
-async function diskGet(k) { if (!SCENE_VER || !self.caches) return null; try { const c = await caches.open('shulboard-scenes'); const r = await c.match(diskKey(k)); return r ? URL.createObjectURL(await r.blob()) : null; } catch { return null; } }
+async function diskGet(k) { if (!SCENE_VER || !self.caches) return null; try { const c = await caches.open('shulnext-scenes'); const r = await c.match(diskKey(k)); return r ? URL.createObjectURL(await r.blob()) : null; } catch { return null; } }
 async function diskPut(k, blob) {
   if (!SCENE_VER || !self.caches || !blob) return;
-  try { const c = await caches.open('shulboard-scenes'); for (const req of await c.keys()) if (!req.url.endsWith(`v=${SCENE_VER}`)) c.delete(req); await c.put(diskKey(k), new Response(blob, { headers: { 'content-type': 'image/jpeg' } })); } catch { /* */ }
+  try { const c = await caches.open('shulnext-scenes'); for (const req of await c.keys()) if (!req.url.endsWith(`v=${SCENE_VER}`)) c.delete(req); await c.put(diskKey(k), new Response(blob, { headers: { 'content-type': 'image/jpeg' } })); } catch { /* */ }
 }
 export function renderScene(scene, theme = 'classic', opts = {}) {
   if (!scene || !SCENE_DEFS[scene]) return Promise.resolve(null);

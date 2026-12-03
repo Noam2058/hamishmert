@@ -1,0 +1,300 @@
+/* ==== design-next · "שער ירושלים" ==== */
+/* שכבת עיצוב מעל board.css: אבן ירושלמית, קשתות, פליז בצלאל. ראו docs/design-next/PLAN.md */
+:root {
+  --svg-gate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 240' preserveAspectRatio='none'%3E%3Cpath d='M0 240V150C0 84 56 58 160 44C292 28 436 16 500 0C564 16 708 28 840 44C944 58 1000 84 1000 150V240Z'/%3E%3C/svg%3E");
+  --svg-gateline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 240' preserveAspectRatio='none' fill='none' stroke='%23e5c576'%3E%3Cpath d='M18 240V154C18 98 66 76 164 63C294 47 438 35 500 19C562 35 706 47 836 63C934 76 982 98 982 154V240' stroke-width='2.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M32 240V158C32 108 76 89 168 77C296 61 440 50 500 35C560 50 704 61 832 77C924 89 968 108 968 158V240' stroke-width='1.2' stroke-opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --svg-crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 64' preserveAspectRatio='none'%3E%3Cpath d='M0 64C120 64 168 8 260 0C352 8 400 64 520 64Z'/%3E%3C/svg%3E");
+  --svg-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='16' viewBox='0 0 44 16'%3E%3Cg fill='%23c9a24f'%3E%3Crect y='1' width='44' height='1.6'/%3E%3Crect y='13.4' width='44' height='1.6'/%3E%3Cpath d='M22 3.6 26.4 8 22 12.4 17.6 8Z'/%3E%3Ccircle cx='5' cy='8' r='1.8'/%3E%3Ccircle cx='39' cy='8' r='1.8'/%3E%3C/g%3E%3Cpath d='M22 5.8 24.2 8 22 10.2 19.8 8Z' fill='%23101c36'/%3E%3C/svg%3E");
+  --svg-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23n)'/%3E%3C/svg%3E");
+  --svg-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23a07a2e' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 6 32.1 27H7.9Z'/%3E%3Cpath d='M20 34 7.9 13h24.2Z'/%3E%3Ccircle cx='20' cy='20' r='3' fill='%23a07a2e' stroke='none'/%3E%3C/svg%3E");
+  --svg-tymp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 64' preserveAspectRatio='none' fill='none' stroke='%23a07a2e'%3E%3Cpath d='M26 64C134 64 176 20 260 14C344 20 386 64 494 64' stroke-width='2.4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M74 64C160 64 194 34 260 29C326 34 360 64 446 64' stroke-width='1.2' stroke-opacity='.55' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --svg-vein: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .018' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .44 0 0 0 0 .28 0 0 0 -2.2 1.25'/%3E%3C/filter%3E%3Crect width='900' height='600' filter='url(%23v)' opacity='.22'/%3E%3C/svg%3E");
+  --svg-yad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 20'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e2a6'/%3E%3Cstop offset='.5' stop-color='%23c99a46'/%3E%3Cstop offset='1' stop-color='%238a6420'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)' stroke='%236b4b14' stroke-width='.8'%3E%3Crect x='26' y='8.4' width='30' height='3.2' rx='1.6'/%3E%3Ccircle cx='58.5' cy='10' r='4'/%3E%3Crect x='23' y='5.5' width='4' height='9' rx='1.2'/%3E%3Cpath d='M23 6.2C18 5 14 5.8 11.6 8.2L2.6 9C.9 9.2.9 10.8 2.6 11L11.6 11.8C14 14.2 18 15 23 13.8Z'/%3E%3C/g%3E%3Cpath d='M16 8.4C17.6 9 17.6 11 16 11.6' fill='none' stroke='%236b4b14' stroke-width='.8'/%3E%3C/svg%3E");}
+
+:root {
+  --lapis-night: #101c36; --lapis: #1e3366;
+  --stone: #eadcc0; --stone-2: #dccaa3; --stone-shade: #c9b48a;
+  --brass: #b48a3c; --brass-hi: #e5c576; --brass-ink: #7a5a22;
+  --pomegranate: #8c2b2f; --enamel-teal: #2c7a78; --basalt: #2b2825;
+  --field: var(--lapis-night); --field-2: var(--lapis); --head-band: #0c1529;
+  --parchment: var(--stone); --parchment-2: var(--stone-2);
+  --ink: #221a12; --ink-soft: #6b5b45; --time-ink: #1a130c; --next-ink: var(--pomegranate);
+  --gold: var(--brass); --gold-2: var(--brass-hi); --on-field: #f3e9d2;
+  --chip: var(--pomegranate); --chip-ink: #fbf1dc;
+  --display: "Frank Ruhl Libre", "David Libre", "Times New Roman", serif;
+  --body: "Frank Ruhl Libre", "David Libre", "Times New Roman", serif;
+  --rashi: "Noto Rashi Hebrew", "Frank Ruhl Libre", serif;
+  --crest-h: 72px;
+}
+
+/* ---------- מסגרת: משקוף עליון ---------- */
+header.band { background: linear-gradient(180deg, #0a1224, var(--head-band) 70%, #111d3a); border-bottom: 0; }
+header.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 20px; background: var(--svg-frieze) 0 2px / 44px 16px repeat-x, linear-gradient(#0b1428, #0b1428); box-shadow: 0 4px 10px rgba(0,0,0,.35); z-index: 3; }
+.band .day { font: 700 32px/1.1 var(--display); color: var(--brass-hi); }
+.band .heb { font: 900 52px/1.05 var(--display); color: var(--on-field); }
+.band .greg { font: 500 26px/1.2 var(--display); color: color-mix(in srgb, var(--on-field) 72%, transparent); opacity: 1; }
+.band .shul { font: 700 28px/1.15 var(--display); color: var(--brass-hi); letter-spacing: .01em; }
+.band .clock { font: 900 108px/1 var(--display); color: var(--on-field); letter-spacing: 1px; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.band .clock .sec { color: var(--brass-hi); opacity: .8; font-size: 42px; }
+.band .parsha { font: 900 46px/1.1 var(--display); color: var(--on-field); }
+.band .parsha small { font: 500 28px var(--rashi); color: var(--brass-hi); }
+.band .event { font: 700 28px/1.2 var(--display); color: var(--brass-hi); }
+
+/* הקדשה – לוחית פליז חרוטה, מוברגת על הפס */
+.dedication {
+  top: 172px; z-index: 4; padding: 9px 46px 10px; border-radius: 3px;
+  font: 700 25px/1 var(--display); color: #3a2608; text-shadow: 0 1px 0 rgba(255,240,200,.55);
+  background:
+    radial-gradient(circle at 16px 50%, #6b4a14 2.6px, #f3dc9a 3.2px, transparent 4.4px),
+    radial-gradient(circle at calc(100% - 16px) 50%, #6b4a14 2.6px, #f3dc9a 3.2px, transparent 4.4px),
+    linear-gradient(180deg, #f5e0a2, #d3a955 48%, #b0832f 52%, #c99a46);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 0 rgba(70,40,0,.35), inset 0 0 0 1px rgba(90,60,10,.5), 0 8px 18px rgba(0,0,0,.45);
+}
+
+/* ---------- פס תחתון ---------- */
+footer.ticker { background: linear-gradient(180deg, #111d3a, #0a1224); border-top: 0; overflow: visible; }
+footer.ticker::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 20px; background: var(--svg-frieze) 0 2px / 44px 16px repeat-x, linear-gradient(#0b1428, #0b1428); box-shadow: 0 -4px 10px rgba(0,0,0,.35); z-index: 3; }
+.ticker .run { font: 600 30px var(--display); color: var(--on-field); }
+.ticker .run b { color: var(--brass-hi); font-weight: 800; }
+.ticker .sep { color: var(--brass); font-size: 20px; }
+.ticker .track::before { background: linear-gradient(90deg, #0d1730, transparent); }
+.ticker .track::after { background: linear-gradient(270deg, #0d1730, transparent); }
+.sync { font: 600 22px/1 var(--display); border-color: color-mix(in srgb, var(--brass) 55%, transparent); }
+
+/* ---------- כותרת מסך: קו פליז שמסתיים בכוכב ---------- */
+.screen-title { font: 900 58px/1 var(--display); color: var(--on-field); gap: 28px; }
+.screen-title::before, .screen-title::after { height: 22px; flex: 1;
+  background: var(--svg-star) right center / 22px 22px no-repeat, linear-gradient(90deg, transparent, var(--brass)) left center / calc(100% - 30px) 2px no-repeat; }
+.screen-title::after { transform: scaleX(-1); }
+#stage.has-scene .screen-title { text-shadow: 0 3px 14px rgba(0,0,0,.7); }
+
+/* ---------- לוח אבן עם קשת ---------- */
+.card {
+  --cw: clamp(240px, 84%, 660px);
+  border-radius: 0; box-shadow: none; isolation: isolate;
+  padding-top: calc(var(--crest-h) + 34px);
+  background:
+    var(--svg-noise) 0 0 / 280px 280px,
+    var(--svg-vein) 0 0 / 900px 600px,
+    radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(110,80,30,.16) 100%),
+    linear-gradient(180deg, var(--parchment), var(--parchment-2));
+  -webkit-mask: var(--svg-crest) center top / var(--cw) calc(var(--crest-h) + 1px) no-repeat, linear-gradient(#000, #000) 0 var(--crest-h) / 100% calc(100% - var(--crest-h)) no-repeat;
+  mask: var(--svg-crest) center top / var(--cw) calc(var(--crest-h) + 1px) no-repeat, linear-gradient(#000, #000) 0 var(--crest-h) / 100% calc(100% - var(--crest-h)) no-repeat;
+}
+#stage.has-scene .card { background:
+    var(--svg-noise) 0 0 / 280px 280px,
+    var(--svg-vein) 0 0 / 900px 600px,
+    radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(110,80,30,.16) 100%),
+    linear-gradient(180deg, var(--parchment), var(--parchment-2)); }
+/* מסגרת חרוטה כפולה */
+.card::before {
+  inset: calc(var(--crest-h) + 12px) 12px 12px; opacity: 1; background: none; border-radius: 1px;
+  border: 2px solid color-mix(in srgb, var(--brass) 70%, transparent);
+  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--parchment) 0%, transparent), inset 0 0 0 6px color-mix(in srgb, var(--brass) 32%, transparent);
+}
+/* הטימפנון: קשת חרוטה וכוכב במפתח */
+.card::after, .grid > .card::after, .hero > .card::after, .halacha::after, .parnas::after, .netz::after, .omer::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none; display: block;
+  top: 0; left: 50%; transform: translateX(-50%); width: var(--cw); height: calc(var(--crest-h) + 12px);
+  border-radius: 0; box-shadow: none;
+  background: var(--svg-star) center calc(var(--crest-h) - 34px) / 42px 42px no-repeat, var(--svg-tymp) center 12px / 100% var(--crest-h) no-repeat;
+}
+.grid, .hero, .ann-grid, .mem-grid { padding-top: 0; }
+.screen > .grid:first-child, .screen > .hero:first-child { padding-top: 0; }
+.screen > .card:first-child { margin-top: 0; }
+.grid > .card, .hero > .card { padding: calc(var(--crest-h) + 36px) 52px 48px; }
+.grid > .card { padding-bottom: 52px; }
+.g-combined > .card { padding-bottom: 56px; }
+/* צל: על כל המסך (המסכה חותכת צל של הכרטיס עצמו) */
+.screen { filter: drop-shadow(0 16px 22px rgba(0,0,0,.38)); }
+.lite .screen { filter: none; }
+
+/* כותרת בכרטיס */
+.card h3 { font: 900 44px/1.15 var(--display); color: var(--ink); padding-bottom: 22px;
+  background: linear-gradient(90deg, transparent, var(--brass) 30%, var(--brass) 70%, transparent) center calc(100% - 6px) / 150px 2px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--brass) 60%, transparent) 30%, color-mix(in srgb, var(--brass) 60%, transparent) 70%, transparent) center calc(100% - 1px) / 96px 1px no-repeat; }
+.card h3 .tag { font: 700 24px var(--display); background: var(--pomegranate); color: #fbf1dc; padding: 4px 16px 6px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #d3a955; }
+
+/* ---------- שורות כמו בלוח מודפס: שם …… שעה ---------- */
+.row { align-items: baseline; border-bottom: 0; padding: calc(12px * var(--rz, 1)) 4px; gap: 0; }
+.row .k { order: 1; flex: 0 1 auto; font: 700 calc(36px * var(--rz, 1))/1.2 var(--display); color: var(--ink); }
+.row::after { content: ""; order: 2; flex: 1 1 20px; min-width: 20px; margin: 0 12px; position: relative; top: -.12em;
+  border-bottom: calc(3px * var(--rz, 1)) dotted color-mix(in srgb, var(--brass) 70%, transparent); }
+.row .v { order: 3; font: 900 calc(50px * var(--rz, 1))/1 var(--display); color: var(--time-ink); }
+.row .k small { font: 500 calc(26px * var(--rz, 1))/1.3 var(--rashi); color: var(--brass-ink); }
+.row .k small::before { width: calc(18px * var(--rz, 1)); height: 2px; background: var(--brass); }
+.row.past .k, .row.past .v { color: color-mix(in srgb, var(--ink) 60%, transparent); }
+.row.next { background: none; border-radius: 0; position: relative; }
+.row.next .k, .row.next .v { color: var(--pomegranate); }
+.row.next .k::after { content: none; }
+/* יד – מצביע התורה מסמן את התפילה הבאה */
+.row.next::before { content: ""; position: absolute; right: -50px; top: calc(14px * var(--rz, 1) + .3em); width: 46px; height: 15px; background: var(--svg-yad) center / contain no-repeat; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+.rows.compact .row { padding: calc(8px * var(--rz, 1)) 4px; }
+.rows.compact .row .k { font-size: calc(30px * var(--rz, 1)); }
+.rows.compact .row .v { font-size: calc(38px * var(--rz, 1)); }
+@container (max-width: 340px) { .row::after { margin: 0 8px; } }
+.empty, .chg-none { font: 500 34px var(--rashi); color: var(--ink-soft); }
+
+/* ---------- תוויות: כתב רש"י בין שני יהלומים (במקום כמוסות זהב) ---------- */
+.capsule span { display: inline-flex; align-items: center; gap: 14px; background: none; box-shadow: none; padding: 0; border-radius: 0;
+  font: 700 36px/1.2 var(--display); color: var(--brass-ink); }
+.capsule span::before, .capsule span::after { content: ""; width: 9px; height: 9px; background: var(--brass); transform: rotate(45deg); flex: none; }
+
+/* ---------- לוחיות אמייל (שינויים בתפילה, הלימוד היומי) ---------- */
+.ribbon { padding: 0; --rb1: #27447f; --rb2: #172c58; }
+.ribbon::before, .ribbon::after { display: none; }
+.rb-body { clip-path: none; border-radius: 10px; font: 800 var(--rb-fs, 40px)/1.2 var(--display); color: #fbf3df;
+  padding: calc(var(--rb-fs, 40px) * .28) calc(var(--rb-fs, 40px) * .9);
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.16), transparent 60%), linear-gradient(180deg, var(--rb1), var(--rb2));
+  box-shadow: inset 0 0 0 2.5px #c99a46, inset 0 0 0 4.5px rgba(10,8,4,.35), inset 0 0 0 5.5px rgba(229,197,118,.5), 0 3px 6px rgba(60,40,10,.25);
+  text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.rb-body b { color: var(--brass-hi); }
+.ribbon.c1 { --rb1: #9a3438; --rb2: #6a1d21; }
+.ribbon.c2 { --rb1: #2f8481; --rb2: #1b5654; }
+.ribbon.c3 { --rb1: #47423d; --rb2: #2a2724; }
+.ribbon.c4 { --rb1: #66763a; --rb2: #3f4c1f; }
+.chg-list { gap: calc(var(--rb-fs, 40px) * .5); }
+.learn-item { gap: 12px; }
+.card.learn { gap: 34px; }
+
+/* ---------- שבת ---------- */
+.hero { gap: 30px; }
+.hero .time, .sb-card .time { font: 900 140px/1 var(--display); color: var(--time-ink); }
+.sb-sub { font: 500 30px var(--rashi); color: var(--brass-ink); border-top: 0; padding: 0; }
+.ps-date { font: 700 30px/1 var(--display); color: var(--brass-ink); background: none; border: 0; padding: 0; display: inline-flex; align-items: center; gap: 14px; }
+.ps-date::before, .ps-date::after { content: ""; width: 8px; height: 8px; background: var(--brass); transform: rotate(45deg); }
+.ps-k { font: 500 34px/1 var(--rashi); letter-spacing: 0; color: var(--brass-ink); }
+.ps-name { font: 900 136px/1 var(--display); color: var(--ink); text-shadow: none; }
+.ps-haf { background: none; border: 0; padding: 4px 0 0; gap: 4px; }
+.ps-haf span { font: 500 28px/1 var(--rashi); letter-spacing: 0; color: var(--brass-ink); }
+.ps-haf b { font: 800 46px/1.1 var(--display); }
+.ps-chips span { font: 700 28px/1 var(--display); color: #fbf1dc; border-radius: 6px; padding: 9px 22px 11px;
+  background: linear-gradient(180deg, #9a3438, #6a1d21); box-shadow: inset 0 0 0 2px #c99a46, 0 3px 6px rgba(60,40,10,.25); }
+.flourish { color: var(--brass); }
+
+/* ---------- מולד ---------- */
+.mo-day { font: 900 56px/1.15 var(--display); color: var(--ink); }
+.mo-ch { font: 700 44px var(--display); color: var(--ink-soft); }
+.mo-note { font: 500 30px var(--rashi); color: var(--brass-ink); }
+.mo-rc span { font: 600 32px var(--display); }
+
+/* ---------- חגים ---------- */
+.card.hol .hol-when { font: 600 30px var(--display); color: var(--ink-soft); }
+.card.hol .pillw { font: 700 26px var(--display); color: var(--pomegranate); background: none; padding: 0; border-radius: 0; }
+.card.hol .pillw.now { color: #fbf1dc; background: var(--pomegranate); padding: 2px 14px 4px; border-radius: 4px; }
+
+/* ---------- הודעות ---------- */
+.ann { --cw: clamp(260px, 44%, 640px); }
+.ann .t { font: 900 76px/1.1 var(--display); }
+.ann .t::before, .ann .t::after { width: 46px; height: 12px; margin-top: -6px;
+  background: linear-gradient(var(--brass), var(--brass)) 0 50% / 36px 2px no-repeat; }
+.ann .t::after { background: linear-gradient(var(--brass), var(--brass)) 10px 50% / 36px 2px no-repeat; }
+.ann .b { font: 600 46px/1.45 var(--display); }
+.ann.simcha { background:
+  var(--svg-noise) 0 0 / 280px 280px,
+  radial-gradient(circle at 50% 0%, #fff4d4, var(--parchment-2)); }
+.ann.simcha::before { background: none; }
+#stage .card.ann[class*="bg-"] { background: var(--svg-noise) 0 0 / 280px 280px, radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.14) 100%), linear-gradient(180deg, var(--parchment), var(--parchment-2)); }
+.ann.bg-wine { --parchment: #8a2d33; --parchment-2: #5c1a1f; }
+.ann.bg-blue { --parchment: #24407a; --parchment-2: #142650; }
+
+/* אבל: אבן בזלת */
+.ann.memorial, #stage.has-scene .ann.memorial, .mem, #stage.has-scene .card.mem,
+.mem-card, #stage.has-scene .mem-card { --parchment: #36322e; --parchment-2: #221f1c; color: #efe6d2;
+  background: var(--svg-noise) 0 0 / 280px 280px, radial-gradient(ellipse at 50% 30%, #3e3934, #221f1c 78%); }
+.ann.memorial .t, .mem-card .who { color: #f1dfaf; background: none; -webkit-text-fill-color: currentColor; }
+.mem-card .when { color: #e5c576; background: none; border: 0; padding: 0; font: 500 28px var(--rashi); }
+.mem-card .by { color: rgba(239,230,210,.75); font: 500 30px var(--rashi); }
+.mem::before, .ann.memorial::before, .mem-card::before { opacity: .8; }
+
+/* ימי הולדת */
+.bday-card .when { color: var(--pomegranate); background: none; border: 0; font: 700 28px var(--display); padding: 0; }
+.bday-card .by { font: 500 30px var(--rashi); color: var(--brass-ink); }
+.bday-card.is-today .when, .mem-card.is-today .when { background: var(--pomegranate); color: #fbf1dc; padding: 3px 16px 5px; border-radius: 4px; }
+.mem-card.is-today .when { background: #c99a46; color: #2a1d08; }
+.mem-card.is-today, .bday-card.is-today { box-shadow: none; }
+
+/* ---------- שיעורים ---------- */
+.card.lesson .when { font: 700 30px var(--display); color: var(--pomegranate); background: none; padding: 0; }
+.card.lesson.today .when { background: var(--pomegranate); color: #fbf1dc; padding: 3px 18px 5px; border-radius: 4px; }
+.card.lesson .lr, .card.lesson .ld, .card.lesson .ln { font: 500 32px var(--rashi); color: var(--brass-ink); }
+.card.lesson .time { font: 900 88px/1 var(--display); background: none; border: 0; box-shadow: none; padding: 0; }
+.card.lesson.today { box-shadow: none; }
+
+/* ---------- נץ / סוף זמן ק"ש ---------- */
+.netz { --cw: clamp(260px, 40%, 720px); --crest-h: 84px; }
+.netz .lbl { font: 800 54px var(--display); color: var(--ink); }
+.netz .count { font: 900 300px/1 var(--display); color: var(--time-ink); letter-spacing: 4px; }
+.netz .sub { font: 600 60px var(--display); color: var(--ink-soft); }
+
+/* ---------- הלכה / משנה: דף מספר ---------- */
+.halacha { --cw: clamp(260px, 40%, 720px); --crest-h: 84px; padding: calc(var(--crest-h) + 40px) 110px 52px; }
+.halacha .t { font: 900 62px var(--display); color: var(--ink); }
+.halacha .src { font: 500 30px var(--rashi); color: var(--brass-ink); }
+.halacha .rema { color: var(--ink-soft); }
+.halacha.mishna .ml { font: 700 .62em var(--display); color: #fbf1dc; background: var(--pomegranate); padding: 3px 14px 5px; border-radius: 4px; }
+.halacha.mishna .t .seder { font: 500 32px var(--rashi); color: var(--brass-ink); letter-spacing: 0; }
+
+/* ---------- עומר ---------- */
+.omer { --cw: clamp(260px, 40%, 720px); --crest-h: 84px; }
+.omer .n { color: var(--pomegranate); }
+.omer .s { font: 500 40px var(--rashi); color: var(--brass-ink); }
+.omer-bar i { background: color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 1px; }
+.omer-bar i.on { background: linear-gradient(180deg, #e5c576, #a07a2e); }
+
+/* ---------- מסך הכניסה: שער אבן ---------- */
+.welcome .w-frame, .w-frame {
+  --crest-h: 240px; --cw: 100%; width: 1240px; margin-top: -6px;
+  border-radius: 0; padding: calc(var(--crest-h) - 70px) 120px 64px; gap: 20px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(46,72,140,.55), transparent 70%), linear-gradient(180deg, rgba(20,34,70,.94), rgba(10,18,38,.96));
+  box-shadow: none;
+  -webkit-mask: var(--svg-gate) center top / 100% calc(var(--crest-h) + 1px) no-repeat, linear-gradient(#000, #000) 0 var(--crest-h) / 100% calc(100% - var(--crest-h)) no-repeat;
+  mask: var(--svg-gate) center top / 100% calc(var(--crest-h) + 1px) no-repeat, linear-gradient(#000, #000) 0 var(--crest-h) / 100% calc(100% - var(--crest-h)) no-repeat;
+}
+/* קו פליז שעולה בצדדים ונסגר בקשת השער */
+.w-frame::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .8;
+  background:
+    var(--svg-gateline) center top / 100% var(--crest-h) no-repeat,
+    linear-gradient(var(--brass-hi), var(--brass-hi)) 21px calc(var(--crest-h) - 1px) / 2.5px calc(100% - var(--crest-h) - 20px) no-repeat,
+    linear-gradient(var(--brass-hi), var(--brass-hi)) calc(100% - 21px) calc(var(--crest-h) - 1px) / 2.5px calc(100% - var(--crest-h) - 20px) no-repeat,
+    linear-gradient(var(--brass-hi), var(--brass-hi)) 21px calc(100% - 21px) / calc(100% - 42px) 2.5px no-repeat,
+    linear-gradient(rgba(229,197,118,.5), rgba(229,197,118,.5)) 39px calc(var(--crest-h) - 1px) / 1.2px calc(100% - var(--crest-h) - 38px) no-repeat,
+    linear-gradient(rgba(229,197,118,.5), rgba(229,197,118,.5)) calc(100% - 39px) calc(var(--crest-h) - 1px) / 1.2px calc(100% - var(--crest-h) - 38px) no-repeat,
+    linear-gradient(rgba(229,197,118,.5), rgba(229,197,118,.5)) 39px calc(100% - 39px) / calc(100% - 78px) 1.2px no-repeat; }
+.w-frame::after { content: ""; position: absolute; top: 58px; left: 50%; transform: translateX(-50%); width: 74px; height: 74px; pointer-events: none;
+  background: var(--svg-star) center / contain no-repeat; filter: brightness(1.7) saturate(1.1); }
+.w-c { display: none; }
+.w-crest { display: none; }
+.welcome .w-title, .w-title { font: 900 160px/1.02 var(--display); color: transparent;
+  background: linear-gradient(180deg, #fff3cf 0%, #ecd08a 40%, #c3963f 62%, #f0d590 100%); -webkit-background-clip: text; background-clip: text;
+  text-shadow: none; filter: drop-shadow(0 4px 0 rgba(30,15,0,.5)); }
+.w-sub { font: 700 50px/1.25 var(--display); color: var(--on-field); border-color: color-mix(in srgb, var(--brass-hi) 55%, transparent); }
+.w-name { font: 700 30px var(--display); color: #3a2608; border-radius: 3px; padding: 8px 46px 9px; text-shadow: 0 1px 0 rgba(255,240,200,.55);
+  background:
+    radial-gradient(circle at 16px 50%, #6b4a14 2.6px, #f3dc9a 3.2px, transparent 4.4px),
+    radial-gradient(circle at calc(100% - 16px) 50%, #6b4a14 2.6px, #f3dc9a 3.2px, transparent 4.4px),
+    linear-gradient(180deg, #f5e0a2, #d3a955 48%, #b0832f 52%, #c99a46);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 0 rgba(70,40,0,.35), 0 8px 18px rgba(0,0,0,.45); }
+
+/* ---------- תמונות ---------- */
+.img-slide { border-radius: 0; }
+.img-slide::after { border-radius: 0; box-shadow: inset 0 0 0 3px var(--brass), inset 0 0 0 9px rgba(16,28,54,.5), inset 0 0 0 10px color-mix(in srgb, var(--brass-hi) 50%, transparent); }
+.img-slide .cap { font: 800 52px/1.25 var(--display); }
+
+/* ---------- משולב ---------- */
+.g-combined .chg-list { --rb-fs: 32px; }
+
+/* תפילות החג – כרטיס יחיד לא נמתח לכל הרוחב */
+.hol-grid:has(> .card:only-child) { grid-template-columns: minmax(0, 1000px) !important; justify-content: center; }
+.hol-grid > .card:only-child .rows { max-width: 760px; }
+.card.hol .hol-when { margin-top: 0; }
+/* אזכרות וימי הולדת – מקום לקשת */
+.mem-card, .bday-card { padding: calc(var(--crest-h) + 26px) 30px 46px !important; --cw: clamp(240px, 70%, 520px); }
+.mem-grid.many .mem-card, .mem-grid.many .bday-card { padding: calc(var(--crest-h) + 14px) 18px 32px !important; }
+.mem-grid { align-content: center; }
+
+/* זמני היום (כרטיס בלי כותרת): שם בשורה אחת */
+.card:not(:has(> h3)) > .rows .row .k { white-space: nowrap; font-size: calc(34px * var(--rz, 1)); }
+/* פרשת השבוע – הקשת האמצעית גבוהה יותר */
+.hero > .card.center { --crest-h: 96px; }
+.hero > .card.side { --crest-h: 72px; }

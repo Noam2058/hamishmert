@@ -1,5 +1,5 @@
 // Service Worker: שומר את קוד הלוח, הספריות והגופנים כדי שהלוח יעבוד גם בלי אינטרנט.
-const VERSION = 'shulboard-v16';
+const VERSION = 'shulnext-v1'; // design-next: שמות מטמון נפרדים מהאתר החי (אותו דומיין github.io)
 // ספריות חיצוניות – נשמרות כבר בהתקנה, כדי שהלוח יעלה גם בלי אינטרנט
 const CDN = [
   'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@500;600;700;800&family=Suez+One&display=swap',
@@ -9,7 +9,7 @@ const SHELL = [
   './css/board.css', './css/mobile.css',
   './js/board.js', './js/build.js', './js/mobile.js', './js/jewish.js', './js/prayers.js', './js/screens.js',
   './js/store.js', './js/defaults.js', './js/lib.js', './js/art.js', './js/scenes.js', './js/halacha-sa.js', './js/ann.js', './js/mishna.js', './js/holidays.js', './data/netz-chai.json',
-  './vendor/hebcal.js', './vendor/supabase.js',
+  './vendor/hebcal.js', './vendor/supabase.js', './css/next.css', './fonts/fonts.css',
 ];
 
 self.addEventListener('install', (e) => {
@@ -18,7 +18,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== 'shulboard-scenes').map((k) => caches.delete(k))))
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('shulnext-') && k !== VERSION && k !== 'shulnext-scenes').map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Concept 3 — פסיפס בית אלפא. The screen is an ancient synagogue mosaic floor: dedication inscription band,
+   two framed panels with braided borders, a zodiac wheel with the clock where Helios stands, the four
+   seasons in the corners, menorahs flanking the founders' line. Ornament is drawn as vectors, then cut into
+   tesserae on a canvas; all text stays crisp HTML on pale stone. */
+:root{--lime:#eee3c9;--char:#2b2621;--terra:#b24f36;--ochre:#c99637;--olive:#69703c;--mute:#6d5f4c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#cdbf9f}
+canvas{position:absolute;inset:0}
+.layer{position:absolute;inset:0;font-family:"David Libre",serif;color:var(--char)}
+.insc{position:absolute;top:44px;left:120px;right:120px;height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 44px}
+.insc .a{font:400 40px/1 "Suez One"}
+.insc .b{font:700 34px/1 "David Libre"}
+.insc .b small{font-size:28px;color:var(--mute);margin-inline-start:12px}
+.panel{position:absolute;top:186px;height:716px;width:540px;padding:56px 62px}
+.panel.r{right:96px}.panel.l{left:96px}
+.panel h3{font:400 46px/1 "Suez One";text-align:center;margin-bottom:12px}
+.panel h3.s{margin-top:22px;font-size:38px}
+.panel .sub{text-align:center;font:700 26px "David Libre";color:var(--mute);margin-bottom:10px}
+.row{display:flex;align-items:baseline;padding:8px 0}
+.row .k{font:700 34px/1.15 "David Libre";order:1;white-space:nowrap}
+.row::after{content:"";order:2;flex:1 1 20px;min-width:20px;margin:0 12px;border-bottom:4px dotted rgba(43,38,33,.32);position:relative;top:-.2em}
+.row .v{order:3;font:400 44px/1 "Suez One";white-space:nowrap}
+.row .v s{text-decoration:none;font-size:.52em;color:var(--mute)}
+.row.next .k,.row.next .v{color:var(--terra)}
+.row.past .k,.row.past .v{color:rgba(43,38,33,.45)}
+.chg{margin-top:18px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.chg span{font:700 30px "David Libre";color:#fbf3e0;background:var(--olive);padding:6px 22px 8px;border-radius:2px}
+.chg span:nth-child(2){background:var(--terra)}
+.hub{position:absolute;left:960px;top:542px;transform:translate(-50%,-50%);text-align:center;width:300px}
+.hub .t{font:400 104px/1 "Suez One";color:var(--char);direction:ltr}
+.hub .t small{font-size:40px;color:var(--terra);vertical-align:top}
+.hub .d{font:700 30px "David Libre";margin-top:6px}
+.hub .p{font:700 26px "David Libre";color:var(--mute)}
+.ring{position:absolute;inset:0;pointer-events:none}
+.ring text{font:400 30px "Suez One";fill:var(--char)}
+.ring text.on{fill:#fff6e2}
+.season{position:absolute;font:700 24px/1.15 "David Libre";text-align:center;width:150px;color:var(--char)}
+.season b{display:block;font:400 26px "Suez One"}
+.season.on{color:var(--terra)}
+.foot{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);font:400 34px/1 "Suez One";white-space:nowrap}
+</style></head><body>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<div class="layer">
+  <div class="insc"><div class="a">בית הכנסת ״המשמרת הצעירה״</div><div class="b">יום רביעי · כ״ב כסלו תשפ״ז<small>פרשת וישב</small></div></div>
+
+  <section class="panel r">
+    <h3>ימות החול</h3>
+    <div class="sub">היום</div>
+    <div class="row past"><span class="k">שחרית ותיקין</span><span class="v">06:10<s>:05</s></span></div>
+    <div class="row past"><span class="k">הנץ החמה</span><span class="v">06:31<s>:05</s></span></div>
+    <div class="row next"><span class="k">מנחה</span><span class="v">16:15</span></div>
+    <div class="row"><span class="k">ערבית</span><span class="v">17:13</span></div>
+    <h3 class="s">ערב שבת</h3>
+    <div class="row"><span class="k">כניסת שבת</span><span class="v">16:03</span></div>
+    <div class="row"><span class="k">מנחה וקבלת שבת</span><span class="v">16:18</span></div>
+    <div class="row"><span class="k">ערבית</span><span class="v">16:51</span></div>
+  </section>
+
+  <section class="panel l">
+    <h3>שבת קודש</h3>
+    <div class="sub">שבת חנוכה · מברכים טבת</div>
+    <div class="row"><span class="k">שחרית ותיקין</span><span class="v">06:00<s>:35</s></span></div>
+    <div class="row"><span class="k">הנץ החמה</span><span class="v">06:33<s>:35</s></span></div>
+    <div class="row"><span class="k">שחרית</span><span class="v">08:30</span></div>
+    <div class="row"><span class="k">מנחה</span><span class="v">16:03</span></div>
+    <div class="row"><span class="k">ערבית מוצ״ש</span><span class="v">17:06</span></div>
+    <div class="row"><span class="k">צאת השבת</span><span class="v">17:13</span></div>
+    <div class="chg"><span>משיב הרוח ומוריד הגשם</span><span>ותן טל ומטר לברכה</span></div>
+  </section>
+
+  <svg class="ring" viewBox="0 0 1920 1080" id="ring"></svg>
+  <div class="hub"><div class="t">10:00<small>03</small></div><div class="d">כ״ב כסלו</div><div class="p">חודש כסלו · מזל קשת</div></div>
+
+  <div class="foot">לעילוי נשמת מנחם לזרוביץ ז״ל</div>
+</div>
+<script>
+{
+const W = 1920, H = 1080, CX = 960, CY = 542, R1 = 300, R2 = 212, R3 = 168;
+const C = { lime: '#ede2c8', lime2: '#e4d6b8', char: '#2b2621', terra: '#b24f36', ochre: '#c99637', olive: '#69703c', white: '#f7efdc', grout: '#d3c6a8', rose: '#d98d62', blue: '#3e5a6e' };
+// 1) vector design on an offscreen canvas
+const d = document.createElement('canvas'); d.width = W; d.height = H; const g = d.getContext('2d');
+g.fillStyle = C.lime2; g.fillRect(0, 0, W, H);
+const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+// braid border: band with two crossing waves
+function braid(x, y, w, h, t) {
+  rect(x, y, w, h, C.char);
+  rect(x + t, y + t, w - 2 * t, h - 2 * t, C.lime);
+  const band = (x0, y0, len, horiz) => {
+    const amp = t * 0.28, per = t * 1.6;
+    for (const [col, ph] of [[C.terra, 0], [C.ochre, Math.PI]]) {
+      g.strokeStyle = C.white; g.lineWidth = t * 0.36; g.beginPath();
+      for (let s = 0; s <= len; s += 2) { const o = Math.sin(s / per * Math.PI * 2 + ph) * amp; const px = horiz ? x0 + s : x0 + t / 2 + o; const py = horiz ? y0 + t / 2 + o : y0 + s; s ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.stroke(); g.strokeStyle = col; g.lineWidth = t * 0.22; g.stroke();
+    }
+  };
+  band(x, y, w, true); band(x, y + h - t, w, true); band(x, y, h, false); band(x + w - t, y, h, false);
+  rect(x + t, y + t, w - 2 * t, 6, C.ochre); rect(x + t, y + h - t - 6, w - 2 * t, 6, C.ochre);
+  rect(x + t, y + t, 6, h - 2 * t, C.ochre); rect(x + w - t - 6, y + t, 6, h - 2 * t, C.ochre);
+}
+// inscription band
+rect(108, 32, W - 216, 100, C.char); rect(116, 40, W - 232, 84, C.lime);
+// panels
+braid(84, 172, 568, 744, 40); braid(W - 652, 172, 568, 744, 40);
+// zodiac square + wheel
+rect(668, 236, 584, 612, C.char); rect(676, 244, 568, 596, C.lime);
+const ring = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(CX, CY, r, 0, Math.PI * 2); g.fill(); };
+ring(R1 + 10, C.char); ring(R1, C.ochre); ring(R1 - 6, C.char);
+for (let i = 0; i < 12; i++) {
+  const a0 = -Math.PI / 2 + i * Math.PI / 6 - Math.PI / 12, a1 = a0 + Math.PI / 6;
+  g.fillStyle = i === 8 ? C.terra : (i % 2 ? '#e8d7b0' : '#dcc89e');
+  g.beginPath(); g.moveTo(CX, CY); g.arc(CX, CY, R1 - 10, a0, a1); g.closePath(); g.fill();
+  g.strokeStyle = C.char; g.lineWidth = 6; g.beginPath(); g.moveTo(CX + Math.cos(a0) * R2, CY + Math.sin(a0) * R2); g.lineTo(CX + Math.cos(a0) * (R1 - 8), CY + Math.sin(a0) * (R1 - 8)); g.stroke();
+}
+ring(R2 + 6, C.char); ring(R2, C.blue); ring(R3 + 6, C.ochre); ring(R3, C.lime);
+// sun rays between R3 and R2
+g.fillStyle = C.ochre; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; g.beginPath(); g.moveTo(CX + Math.cos(a - 0.08) * (R3 + 6), CY + Math.sin(a - 0.08) * (R3 + 6)); g.lineTo(CX + Math.cos(a) * (R2 - 6), CY + Math.sin(a) * (R2 - 6)); g.lineTo(CX + Math.cos(a + 0.08) * (R3 + 6), CY + Math.sin(a + 0.08) * (R3 + 6)); g.fill(); }
+// stars in blue band
+g.fillStyle = C.white; for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9 + 0.17, rr = (R2 + R3) / 2 + (i % 2 ? 10 : -8); g.beginPath(); g.arc(CX + Math.cos(a) * rr, CY + Math.sin(a) * rr, 4, 0, Math.PI * 2); g.fill(); }
+// season corner medallions
+// corner fillers: small rosettes
+for (const [x, y] of [[724, 292], [1196, 292], [724, 792], [1196, 792]]) { ring2(x, y, 30, C.char); ring2(x, y, 25, C.terra); ring2(x, y, 15, C.ochre); ring2(x, y, 7, C.char); }
+function ring2(x, y, r, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+// menorahs flanking the foot inscription
+function menorah(x, y, s, c) {
+  g.strokeStyle = c; g.lineWidth = 7 * s; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 64 * s); g.stroke();
+  for (const r of [18, 34, 50]) { g.beginPath(); g.arc(x, y - 64 * s, r * s, 0, Math.PI); g.stroke(); }
+  g.beginPath(); g.moveTo(x - 30 * s, y + 2 * s); g.lineTo(x + 30 * s, y + 2 * s); g.stroke();
+  g.fillStyle = C.terra; for (const dx of [-50, -34, -18, 0, 18, 34, 50]) { g.beginPath(); g.arc(x + dx * s, y - 72 * s, 6 * s, 0, Math.PI * 2); g.fill(); }
+}
+// wait: arcs above go downward; flip so branches rise
+g.save(); g.translate(0, 0);
+function menorahUp(x, y, s, c) {
+  g.strokeStyle = c; g.lineWidth = 7 * s; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 70 * s); g.stroke();
+  for (const r of [16, 32, 48]) { g.beginPath(); g.arc(x, y - 70 * s, r * s, Math.PI, 0, true); g.stroke(); }
+  g.beginPath(); g.moveTo(x - 26 * s, y); g.lineTo(x + 26 * s, y); g.stroke();
+  for (const dx of [-48, -32, -16, 0, 16, 32, 48]) { const top = dx === 0 ? y - 70 * s : y - 70 * s + Math.sqrt(Math.max(0, (Math.abs(dx) * s) ** 2 - (Math.abs(dx) * s) ** 2)); g.fillStyle = C.terra; g.beginPath(); g.arc(x + dx * s, y - 70 * s - 2, 7 * s, 0, Math.PI * 2); g.fill(); }
+}
+g.restore();
+rect(560, 964, 800, 90, C.char); rect(568, 972, 784, 74, C.lime);
+// draw menorahs: branches as U-shapes rising from the stem
+function menorah7(x, y, s) {
+  g.strokeStyle = C.char; g.lineWidth = 8 * s; g.lineCap = 'round';
+  const top = y - 60 * s;
+  g.beginPath(); g.moveTo(x, y + 18 * s); g.lineTo(x, top); g.stroke();
+  for (const r of [16, 32, 48]) { g.beginPath(); g.arc(x, top - 2, r * s, 0, Math.PI, false); g.stroke(); }
+  g.beginPath(); g.moveTo(x - 24 * s, y + 18 * s); g.lineTo(x + 24 * s, y + 18 * s); g.stroke();
+  for (const dx of [-48, -32, -16, 0, 16, 32, 48]) { g.fillStyle = C.terra; g.beginPath(); g.arc(x + dx * s, top - 10 * s, 7 * s, 0, Math.PI * 2); g.fill(); }
+}
+// the arcs drawn 0..PI with y-down go below the center: shift so branches go up from below
+function menorahFinal(x, y, s) {
+  g.strokeStyle = C.char; g.lineWidth = 8 * s; g.lineCap = 'round';
+  const arm = y - 70 * s; // tops of all arms
+  const base = y + 10 * s;
+  g.beginPath(); g.moveTo(x, base); g.lineTo(x, arm); g.stroke();
+  for (const r of [16, 32, 48]) { g.beginPath(); g.moveTo(x - r * s, arm); g.quadraticCurveTo(x - r * s, arm + r * s * 1.3, x, arm + r * s * 1.3); g.quadraticCurveTo(x + r * s, arm + r * s * 1.3, x + r * s, arm); g.stroke(); }
+  g.beginPath(); g.moveTo(x - 26 * s, base); g.lineTo(x + 26 * s, base); g.stroke();
+  for (const dx of [-48, -32, -16, 0, 16, 32, 48]) { g.fillStyle = C.terra; g.beginPath(); g.moveTo(x + dx * s, arm - 30 * s); g.quadraticCurveTo(x + dx * s + 9 * s, arm - 12 * s, x + dx * s, arm - 4 * s); g.quadraticCurveTo(x + dx * s - 9 * s, arm - 12 * s, x + dx * s, arm - 30 * s); g.fill(); }
+}
+menorahFinal(470, 1040, 1.05); menorahFinal(1450, 1040, 1.05);
+
+// 2) cut into tesserae
+const cv = document.getElementById('cv'), x = cv.getContext('2d');
+x.fillStyle = C.grout; x.fillRect(0, 0, W, H);
+const px = g.getImageData(0, 0, W, H).data;
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const T = 8;
+for (let ty = 0; ty < H + T; ty += T) {
+  const off = (ty / T) % 2 ? T / 2 : 0;
+  for (let tx = -T; tx < W + T; tx += T) {
+    const cx0 = Math.min(W - 1, Math.max(0, Math.round(tx + off + T / 2))), cy0 = Math.min(H - 1, Math.max(0, Math.round(ty + T / 2)));
+    const i = (cy0 * W + cx0) * 4; let r = px[i], gg = px[i + 1], b = px[i + 2];
+    const lum = (r + gg + b) / 3; const v = lum > 200 ? 0.965 + rnd() * 0.06 : 0.9 + rnd() * 0.18; r = Math.min(255, r * v); gg = Math.min(255, gg * v); b = Math.min(255, b * v);
+    x.fillStyle = `rgb(${r | 0},${gg | 0},${b | 0})`;
+    const jx = (rnd() - 0.5) * 1.0, jy = (rnd() - 0.5) * 1.0, sw = T - 1.4 - rnd() * 0.9, sh = T - 1.4 - rnd() * 0.9;
+    x.save(); x.translate(tx + off + T / 2 + jx, ty + T / 2 + jy); x.rotate((rnd() - 0.5) * 0.12); x.fillRect(-sw / 2, -sh / 2, sw, sh); x.restore();
+  }
+}
+// soft light across the floor
+const lg = x.createRadialGradient(W / 2, H * 0.4, 200, W / 2, H / 2, 1200); lg.addColorStop(0, 'rgba(255,248,230,.10)'); lg.addColorStop(1, 'rgba(60,40,20,.22)'); x.fillStyle = lg; x.fillRect(0, 0, W, H);
+
+// 3) sign names around the ring (crisp)
+const names = ['טלה', 'שור', 'תאומים', 'סרטן', 'אריה', 'בתולה', 'מאזנים', 'עקרב', 'קשת', 'גדי', 'דלי', 'דגים'];
+const rr = (R1 + R2) / 2 + 4; let svg = '';
+names.forEach((n, i) => { const a = -Math.PI / 2 + i * Math.PI / 6; const tx = CX + Math.cos(a) * rr, ty = CY + Math.sin(a) * rr; let deg = a * 180 / Math.PI + 90; if (Math.sin(a) > 0.01) deg += 180; svg += `<text class="${i === 8 ? 'on' : ''}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${deg.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${n}</text>`; });
+document.getElementById('ring').innerHTML = svg;
+}
+</script>
+</body></html>

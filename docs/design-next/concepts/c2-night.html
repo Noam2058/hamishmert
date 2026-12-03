@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Concept 2 — ירושלים בלילה. Museum restraint: deep night sky, the floodlit golden walls of the Old City
+   along the bottom, monumental thin numerals. One loud thing: the next prayer, huge. Everything else quiet. */
+:root{--night:#0a1430;--deep:#13224b;--gold:#e2b768;--gold2:#a8762f;--stone:#f3e8d4;--mute:#97a3c4;--line:rgba(226,183,104,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:"Noto Serif Hebrew",serif;color:var(--stone);position:relative;
+  background:radial-gradient(1400px 520px at 50% 108%, rgba(226,150,70,.32), transparent 70%),
+             linear-gradient(180deg,#070f26 0%,var(--night) 45%,#1b2c5a 100%)}
+.stars{position:absolute;inset:0 0 300px 0;pointer-events:none}
+.top{position:absolute;top:56px;right:110px;left:110px;display:flex;justify-content:space-between;align-items:flex-start}
+.date{font:500 34px/1.25 "Noto Serif Hebrew";color:var(--gold);font-stretch:90%}
+.date small{display:block;font:400 24px "Noto Serif Hebrew";color:var(--mute);margin-top:6px}
+.shul{position:absolute;top:60px;left:50%;transform:translateX(-50%);font:500 26px "Noto Serif Hebrew";color:var(--mute);letter-spacing:.04em;white-space:nowrap}
+.clock{font:400 112px/1 "Bellefair";color:var(--stone);letter-spacing:2px;direction:ltr}
+.clock span{font-size:44px;color:var(--gold);vertical-align:top;margin-left:6px}
+
+.hero{position:absolute;top:200px;right:110px;width:820px}
+.hero .lab{font:500 30px "Noto Serif Hebrew";color:var(--gold);display:flex;align-items:center;gap:18px}
+.hero .lab::after{content:"";height:1px;width:120px;background:var(--gold)}
+.hero .name{font:400 150px/1 "Bellefair";margin-top:18px;color:var(--stone)}
+.hero .time{font:400 290px/.86 "Bellefair";color:var(--gold);letter-spacing:4px;direction:ltr;text-align:right;margin-top:6px;
+  text-shadow:0 0 60px rgba(226,183,104,.25)}
+.hero .in{font:400 30px "Noto Serif Hebrew";color:var(--mute);margin-top:16px}
+
+.cols{position:absolute;top:226px;left:110px;width:900px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px}
+.cols h4{font:500 26px "Noto Serif Hebrew";color:var(--gold);padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.r{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid rgba(151,163,196,.14)}
+.r .k{font:400 31px "Noto Serif Hebrew";color:var(--stone)}
+.r .k small{font-size:22px;color:var(--mute);margin-inline-start:10px}
+.r .v{font:400 46px/1 "Bellefair";color:var(--stone);direction:ltr}
+.r .v s{text-decoration:none;font-size:.5em;color:var(--mute)}
+.r.past .k,.r.past .v{color:rgba(243,232,212,.38)}
+.chg{margin-top:30px;font:400 28px/1.5 "Noto Serif Hebrew";color:var(--gold);display:flex;gap:28px}
+.r.next .k,.r.next .v{color:var(--gold)}
+.r .k small{display:block;margin:2px 0 0}
+
+.city{position:absolute;left:0;right:0;bottom:0;height:380px}
+.plaque{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);font:500 26px "Noto Serif Hebrew";color:#5a3c12;
+  padding:10px 44px;background:linear-gradient(180deg,rgba(255,236,190,.55),rgba(214,166,88,.35));box-shadow:inset 0 0 0 1px rgba(90,60,18,.45),inset 0 2px 3px rgba(255,255,255,.35),inset 0 -2px 3px rgba(80,50,10,.3);white-space:nowrap}
+</style></head><body>
+<svg class="stars" viewBox="0 0 1920 780" preserveAspectRatio="none" aria-hidden="true"><g fill="#f5ebd8" id="st"></g></svg>
+
+<div class="top">
+  <div class="date">יום רביעי · כ״ב בכסלו תשפ״ז<small>2 בדצמבר 2026 · פרשת וישב</small></div>
+  <div class="clock">10:00<span>03</span></div>
+</div>
+<div class="shul">בית הכנסת ״המשמרת הצעירה״ · חיפה</div>
+
+<section class="hero">
+  <div class="lab">התפילה הבאה</div>
+  <div class="name">מנחה</div>
+  <div class="time">16:15</div>
+  <div class="in">בעוד 6 שעות ורבע</div>
+  <div class="chg"><span>משיב הרוח ומוריד הגשם</span><span>ותן טל ומטר לברכה</span></div>
+</section>
+
+<section class="cols">
+  <div><h4>היום · יום רביעי</h4>
+    <div class="r past"><span class="k">שחרית ותיקין</span><span class="v">06:10<s>:05</s></span></div>
+    <div class="r past"><span class="k">הנץ החמה</span><span class="v">06:31<s>:05</s></span></div>
+    <div class="r past"><span class="k">סוף זמן ק״ש גר״א</span><span class="v">08:57</span></div>
+    <div class="r next"><span class="k">מנחה</span><span class="v">16:15</span></div>
+    <div class="r"><span class="k">שקיעה</span><span class="v">16:33</span></div>
+    <div class="r"><span class="k">ערבית<small>צאת הכוכבים</small></span><span class="v">17:13</span></div>
+  </div>
+  <div><h4>שבת חנוכה · וישב</h4>
+    <div class="r"><span class="k">כניסת שבת<small>שישי · נר ראשון</small></span><span class="v">16:03</span></div>
+    <div class="r"><span class="k">מנחה וקבלת שבת</span><span class="v">16:18</span></div>
+    <div class="r"><span class="k">שחרית ותיקין</span><span class="v">06:00<s>:35</s></span></div>
+    <div class="r"><span class="k">שחרית</span><span class="v">08:30</span></div>
+    <div class="r"><span class="k">מנחה</span><span class="v">16:03</span></div>
+    <div class="r"><span class="k">צאת השבת</span><span class="v">17:13</span></div>
+  </div>
+</section>
+
+<svg class="city" viewBox="0 -80 1920 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c97f"/><stop offset=".45" stop-color="#d29a4c"/><stop offset="1" stop-color="#7b5022"/></linearGradient>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22325f"/><stop offset="1" stop-color="#18264b"/></linearGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d796"/><stop offset="1" stop-color="#b37a35"/></linearGradient>
+    <pattern id="courses" width="120" height="22" patternUnits="userSpaceOnUse"><path d="M0 21.5h120M30 0v22M90 11v11M60 0v11" stroke="rgba(110,70,25,.28)" stroke-width="1" fill="none"/><path d="M0 10.5h120" stroke="rgba(110,70,25,.2)" stroke-width="1"/></pattern>
+  </defs>
+  <!-- distant city: houses with domes, cypresses -->
+  <g fill="url(#back)">
+    <path d="M0 150h60v-24h50v30h40v-40h70v34h50v-20h60v44H0z"/>
+    <path d="M330 150v-50h90v50zM375 100a45 45 0 0 1 0 0z"/>
+    <path d="M330 100a45 34 0 0 1 90 0z"/>
+    <path d="M440 150v-34h70v34zM560 150v-60h110v60z"/>
+    <path d="M1250 150v-44h80v44zM1340 150v-70h120v70zM1480 150v-30h90v30zM1590 150v-56h100v56zM1700 150v-28h220v28z"/>
+    <path d="M1340 80a60 44 0 0 1 120 0z"/>
+    <path d="M1600 94a40 30 0 0 1 80 0z"/>
+    <path d="M520 150c-6-30 0-70 8-92c8 22 14 62 8 92zM1220 150c-6-34 0-76 9-98c9 22 15 64 9 98zM1715 150c-5-26 0-58 7-76c7 18 12 50 7 76z"/>
+  </g>
+  <!-- Hurva synagogue: base, drum with arched windows, tall dome, corner turrets -->
+  <g transform="translate(720 0)">
+    <path d="M0 160V84h220v76z" fill="#1c2c57"/>
+    <path d="M-8 84V60h18v24zM210 84V60h18v24z" fill="#22335f"/>
+    <path d="M-8 60a9 9 0 0 1 18 0zM210 60a9 9 0 0 1 18 0z" fill="#22335f"/>
+    <path d="M36 84V52h148v32z" fill="#22335f"/>
+    <path d="M30 52C30 -6 66 -30 110 -34C154 -30 190 -6 190 52z" fill="#26386a"/>
+    <path d="M30 52C30 -6 66 -30 110 -34C154 -30 190 -6 190 52" fill="none" stroke="rgba(226,183,104,.75)" stroke-width="2"/>
+    <path d="M110 -34v-12" stroke="#e2b768" stroke-width="3"/><circle cx="110" cy="-50" r="5" fill="#e2b768"/>
+    <g fill="#e9c27a" opacity=".9"><path d="M54 84V68a7 7 0 0 1 14 0v16zM84 84V68a7 7 0 0 1 14 0v16zM122 84V68a7 7 0 0 1 14 0v16zM152 84V68a7 7 0 0 1 14 0v16z"/></g>
+  </g>
+  <!-- Tower of David -->
+  <g transform="translate(230 0)">
+    <path d="M-30 160V96h120v64z" fill="url(#tower)"/>
+    <path d="M6 96V20h48v76z" fill="url(#tower)"/>
+    <path d="M-2 22h64v-10H-2z" fill="#f7d796"/>
+    <path d="M12 12v-34h36v34z" fill="url(#tower)"/>
+    <path d="M10 -22h40v-6H10z" fill="#f7d796"/>
+    <path d="M14 -28c0-16 7-26 16-30c9 4 16 14 16 30z" fill="#f2cf8b"/>
+    <path d="M30 -58v-12" stroke="#f2cf8b" stroke-width="3"/>
+    <g fill="#7b5022" opacity=".55"><rect x="26" y="40" width="8" height="18" rx="4"/><rect x="26" y="-10" width="8" height="14" rx="4"/><rect x="10" y="112" width="10" height="20" rx="5"/><rect x="50" y="112" width="10" height="20" rx="5"/></g>
+  </g>
+  <!-- the floodlit wall with crenellations -->
+  <path id="w" d="M0 300V160h1920v140z" fill="url(#wall)"/>
+  <rect x="0" y="160" width="1920" height="140" fill="url(#courses)"/>
+  <g fill="url(#wall)" id="cren"></g>
+  <!-- Jaffa-gate style arch -->
+  <g transform="translate(1530 0)">
+    <path d="M-70 300V128h140v172z" fill="url(#wall)"/>
+    <rect x="-70" y="128" width="140" height="172" fill="url(#courses)"/>
+    <path d="M-34 300v-78c0-26 16-44 34-50c18 6 34 24 34 50v78z" fill="#4a3014"/>
+    <path d="M-42 300v-80c0-30 20-50 42-58c22 8 42 28 42 58v80" fill="none" stroke="rgba(255,226,160,.5)" stroke-width="2"/>
+  </g>
+  <path d="M0 160.5h1920" stroke="rgba(255,230,170,.9)" stroke-width="1.5"/>
+</svg>
+<div class="plaque">לעילוי נשמת מנחם לזרוביץ ז״ל</div>
+
+<script>
+{ let s=7; const r=()=>(s=s*16807%2147483647)/2147483647; const g=document.getElementById('st'); let h='';
+  for(let i=0;i<110;i++){const x=r()*1920,y=r()*700,rad=r()<.1?1.6:r()*.9+.3,o=(r()*.6+.2).toFixed(2); h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(2)}" opacity="${o}"/>`;}
+  g.innerHTML=h;
+  const c=document.getElementById('cren'); let m=''; for(let x=0;x<1920;x+=44){ m+=`<rect x="${x+8}" y="140" width="26" height="22"/>`; } c.innerHTML=m; }
+</script>
+</body></html>

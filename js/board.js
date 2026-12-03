@@ -235,6 +235,7 @@ function bgFor(item, index) {
   return renderScene(scene, disp.theme, scene === 'chanukaWindow' ? { lit } : {});
 }
 let bgSeq = 0;
+const DESIGN_DAF = true;
 function setBg(url) {
   const host = $('#bg');
   const cur = host.querySelector('.layer.on');
@@ -248,6 +249,7 @@ function setBg(url) {
   host.appendChild(el); void el.offsetWidth; el.classList.add('on');
 }
 function applyBg(item, index) {
+  if (DESIGN_DAF) { setBg(null); return; } // design-next (צורת הדף): דף קלף – בלי רקעים מצוירים
   const seq = ++bgSeq;
   bgFor(item, index).then((url) => { if (seq === bgSeq) setBg(url); }).catch(() => {});
   // מכין מראש את הרקע של השקופית הבאה, כדי שהמעבר יהיה חלק

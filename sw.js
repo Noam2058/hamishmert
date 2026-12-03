@@ -9,7 +9,7 @@ const SHELL = [
   './css/board.css', './css/mobile.css',
   './js/board.js', './js/build.js', './js/mobile.js', './js/jewish.js', './js/prayers.js', './js/screens.js',
   './js/store.js', './js/defaults.js', './js/lib.js', './js/art.js', './js/scenes.js', './js/halacha-sa.js', './js/ann.js', './js/mishna.js', './js/holidays.js', './data/netz-chai.json',
-  './vendor/hebcal.js', './vendor/supabase.js', './css/next.css', './fonts/fonts.css',
+  './vendor/hebcal.js', './vendor/supabase.js', './css/daf.css', './fonts/fonts.css',
 ];
 
 self.addEventListener('install', (e) => {

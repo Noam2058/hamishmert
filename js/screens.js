@@ -305,6 +305,62 @@ function shabbatGreetV2(ctx, gr, v = 'v2') {
     </div>
   </div>`;
 }
+
+/* ---------- design-next · צורת הדף: מסך הכניסה כדף שער של ספר ---------- */
+const TP_FRAME = `<svg class="tp-frame" viewBox="0 0 1320 830" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <clipPath id="tp-sp"><path d="M18 18H1302V172H1170Q660 -40 150 172H18Z"/></clipPath>
+    <pattern id="tp-h" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="#17120d" stroke-width="1.3"/></pattern>
+  </defs>
+  <g fill="none" stroke="#17120d" stroke-linejoin="round">
+    <rect x="5" y="5" width="1310" height="820" stroke-width="3.5"/>
+    <rect x="15" y="15" width="1290" height="800" stroke-width="1.2"/>
+    <rect x="18" y="18" width="1284" height="154" fill="url(#tp-h)" stroke="none" clip-path="url(#tp-sp)" opacity=".55"/>
+    <path d="M150 172Q660 -40 1170 172" stroke-width="3"/>
+    <path d="M196 172Q660 6 1124 172" stroke-width="1.4"/>
+    <path d="M640 58h40l-6 22h-28z" fill="#f4ecd9" stroke-width="2"/>
+    <path d="M660 62l6 6-6 6-6-6z" fill="#17120d" stroke="none"/>
+    <rect x="28" y="172" width="1264" height="28" stroke-width="2.5" fill="#f4ecd9"/>
+    <path d="M40 186h1240" stroke-width="1" stroke-dasharray="2 7"/>
+    ${[95, 1225].map((cx) => `
+      <circle cx="${cx}" cy="96" r="30" stroke-width="2" fill="#f4ecd9"/><circle cx="${cx}" cy="96" r="20" stroke-width="1.2"/>
+      ${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${cx} 96L${(cx + Math.cos(a) * 20).toFixed(1)} ${(96 + Math.sin(a) * 20).toFixed(1)}" stroke-width="1.2"/>`; }).join('')}
+      <circle cx="${cx}" cy="96" r="4" fill="#17120d" stroke="none"/>`).join('')}
+    ${[[40, 150], [1170, 1280]].map(([a, b]) => { const m = (a + b) / 2, w = b - a; return `
+      <rect x="${a + 4}" y="200" width="${w - 8}" height="14" stroke-width="2" fill="#f4ecd9"/>
+      <rect x="${a + 10}" y="214" width="${w - 20}" height="16" stroke-width="2" fill="#f4ecd9"/>
+      <circle cx="${a + 12}" cy="222" r="8" stroke-width="1.6"/><circle cx="${b - 12}" cy="222" r="8" stroke-width="1.6"/>
+      <rect x="${a + 12}" y="230" width="${w - 24}" height="410" stroke-width="2.5" fill="#f4ecd9"/>
+      ${[0.2, 0.35, 0.5, 0.65, 0.8].map((f) => `<path d="M${(a + 12 + (w - 24) * f).toFixed(1)} 242V628" stroke-width="1.2"/>`).join('')}
+      <rect x="${a + 8}" y="640" width="${w - 16}" height="16" stroke-width="2" fill="#f4ecd9"/>
+      <rect x="${a}" y="656" width="${w}" height="44" stroke-width="2.5" fill="#f4ecd9"/>
+      <path d="M${m - 14} 678l14-10 14 10-14 10z" stroke-width="1.4"/>`; }).join('')}
+    <rect x="28" y="700" width="1264" height="104" stroke-width="2.5" fill="#f4ecd9"/>
+    <rect x="42" y="712" width="1236" height="80" stroke-width="1.2"/>
+  </g>
+</svg>`;
+const TP_V = {
+  candles: `<svg class="tp-v" viewBox="0 0 300 92" aria-hidden="true"><g fill="none" stroke="#17120d" stroke-width="2.2" stroke-linecap="round">${[110, 190].map((x) => `<path d="M${x - 9} 30h18v40h-18z" fill="#f4ecd9"/><path d="M${x} 70v8M${x - 22} 86h44M${x - 12} 78h24"/><path d="M${x} 12c7 8 6 14 0 16c-6-2-7-8 0-16z" fill="#8f1f1b" stroke="none"/>`).join('')}<path d="M20 60c20-14 40-14 50 0M230 60c10-14 30-14 50 0" stroke-width="1.4"/></g></svg>`,
+  chanuka: (lit = 8) => `<svg class="tp-v" viewBox="0 0 300 92" aria-hidden="true"><g fill="none" stroke="#17120d" stroke-width="2" stroke-linecap="round"><path d="M150 40v40M118 88h64"/>${[1, 2, 3, 4].map((i) => `<path d="M${150 - i * 30} 40c0 ${10 + i * 6} ${i * 12} ${18 + i * 6} ${i * 30} ${18 + i * 6}M${150 + i * 30} 40c0 ${10 + i * 6} ${-i * 12} ${18 + i * 6} ${-i * 30} ${18 + i * 6}"/>`).join('')}<path d="M24 40h252" stroke-width="1.4"/></g>${[...Array(8)].map((_, i) => { const x = 270 - i * 30 - (i >= 4 ? 30 : 0); return `<rect x="${x - 3}" y="26" width="6" height="14" fill="#17120d"/>${i < lit ? `<path d="M${x} 10c5 6 5 11 0 13c-5-2-5-7 0-13z" fill="#8f1f1b"/>` : ''}`; }).join('')}<rect x="147" y="16" width="6" height="16" fill="#17120d"/><path d="M150 0c5 6 5 11 0 13c-5-2-5-7 0-13z" fill="#8f1f1b"/></svg>`,
+  orn: `<svg class="tp-v" viewBox="0 0 300 92" aria-hidden="true"><g fill="none" stroke="#17120d" stroke-width="2" stroke-linecap="round"><path d="M150 46c-20-24-50-24-60 0c-6 14 8 24 18 16M150 46c20-24 50-24 60 0c6 14-8 24-18 16"/><path d="M30 46h50M220 46h50" stroke-dasharray="2 6"/></g><path d="M150 34l12 12-12 12-12-12z" fill="#17120d"/></svg>`,
+};
+function titlePageHtml(ctx, gr, extra = {}) {
+  const { s } = ctx;
+  const v = gr.kind === 'shabbat' ? TP_V.candles : gr.kind === 'chanuka' ? TP_V.chanuka(gr.lit || 8) : TP_V.orn;
+  const t = String(gr.title || '');
+  return `<div class="tp">${TP_FRAME}
+    <div class="tp-in">
+      ${extra.k ? `<div class="tp-k">${esc(extra.k)}</div>` : ''}
+      <div class="tp-t${t.length > 12 ? ' long' : ''}">${esc(t)}</div>
+      ${v}
+      <div class="tp-s">${esc(gr.sub || '')}</div>
+      ${extra.chips && extra.chips.length ? `<div class="tp-chips">${extra.chips.map(esc).join(' · ')}</div>` : ''}
+      ${extra.times && extra.times.length ? `<div class="tp-times">${extra.times.map(([k, val]) => `<div>${esc(k)}<b>${val}</b></div>`).join('')}</div>` : ''}
+    </div>
+    ${s.name ? `<div class="tp-base">${esc(s.name)}</div>` : ''}
+  </div>`;
+}
+
 const GREET_V = (() => { try { return new URLSearchParams(location.search).get('greet'); } catch { return null; } })();
 
 export const SCREENS = {
@@ -312,6 +368,18 @@ export const SCREENS = {
     const gr = greetingFor(ctx);
     if (!gr) return null;
     let img = '';
+    { // design-next (צורת הדף): כל מסכי הכניסה – דף שער
+      const { day, s } = ctx; const sh = day.shabbat; const extra = {};
+      if (gr.kind === 'shabbat') {
+        const isShabbatNow = day.dow === 6 || (day.dow === 5 && day.afterSunset);
+        extra.k = 'לכבוד שבת קודש';
+        extra.times = [];
+        if (sh.candles && !isShabbatNow) extra.times.push(['הדלקת נרות', fmtTime(sh.candles, s.tz, 'floor')]);
+        if (sh.havdalah) extra.times.push(['צאת השבת', fmtTime(sh.havdalah, s.tz, 'ceil')]);
+        extra.chips = [...(sh.specialShabbat || []), ...(sh.mevarchim || [])];
+      }
+      return titlePageHtml(ctx, gr, extra);
+    }
     // ספר התורה במסך הכניסה – תמונה אמיתית (img/torah.webp); בחגים – האיורים המצוירים
     if (gr.kind === 'torah') return welcomeHtml(ctx, gr);
     { const gv = GREET_V || ctx.display.shabbatGreet || 'v2'; if (gr.kind === 'shabbat' && /^v[2-5]$/.test(gv || '')) return shabbatGreetV2(ctx, gr, gv); } // ימים רגילים: מסך כניסה בלי איור – מסגרת מעוטרת ומידע להיום

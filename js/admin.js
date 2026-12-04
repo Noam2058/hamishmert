@@ -907,6 +907,7 @@ function renderDisplay() {
       <label class="fld"><span>רקעים</span>${sel('scene', SCENE_CHOICES, d.scene || 'auto')}</label>
       <label class="fld"><span>מסך הכניסה בשבת</span>${sel('shabbatGreet', [['v2', 'שער בורדו עם פמוטי זהב'], ['v3', 'קשת אבן ירושלמית'], ['classic', 'העיצוב הקודם (נרות וגביע)']], d.shabbatGreet || 'v2')}</label>
       <label class="fld check"><input data-d="holidayDesign" type="checkbox" ${d.holidayDesign !== false ? 'checked' : ''}><span>עיצוב מיוחד בחגים</span></label>
+      <label class="fld check"><input data-d="shabbatChanuka" type="checkbox" ${d.shabbatChanuka !== false ? 'checked' : ''}><span>מסך כניסה משולב בשבת חנוכה (שבת + חנוכייה)</span></label>
       <label class="fld full"><span>תמונת רקע משלך (כתובת, לא חובה)</span><input data-d="bgImage" value="${esc(d.bgImage)}" placeholder="https://…" dir="ltr"></label>
     </div><p class="note">ב"אוטומטי" כל שקופית מקבלת רקע משלה, ובחגים הלוח עובר לעיצוב ולצבעים של החג. <a href="gallery.html" target="_blank" rel="noopener">לגלריית הרקעים</a></p></section>
     <section class="card"><h2>${icon('prayers')}המסכים <span class="tag">${d.screens.filter((x) => x.enabled).length} פעילים</span></h2>

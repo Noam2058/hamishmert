@@ -229,7 +229,10 @@ function bgFor(item, index) {
   const holiday = params.get('holiday') || ctx.day.holiday;
   const holidayOn = disp.holidayDesign !== false && holidayHasDesign(holiday);
   if (disp.bgImage && !holidayOn && item.type !== 'memorials' && !params.get('scene')) return Promise.resolve(disp.bgImage.replace(/"/g, ''));
-  const scene = params.get('bgscene') || sceneForSlide({ screen: item.type, index, holiday, theme: disp.theme, display: disp });
+  let scene = params.get('bgscene') || sceneForSlide({ screen: item.type, index, holiday, theme: disp.theme, display: disp });
+  // שבת חנוכה: מסך הכניסה המשולב – על רקע "ירושלים בכניסת שבת"
+  { const d = ctx.day; const shabbatNow = d.night ? d.dow === 5 : (d.dow === 5 || d.dow === 6);
+    if (!params.get('bgscene') && item.type === 'greeting' && holiday === 'chanuka' && shabbatNow && disp.shabbatChanuka !== false && disp.holidayDesign !== false && disp.scene !== 'none') scene = 'shabbatEve'; }
   const day = ctx.day;
   const lit = (day.afterSunset ? chanukaDay(day.next.hd) : chanukaDay(day.hd)) || 8;
   return renderScene(scene, disp.theme, scene === 'chanukaWindow' ? { lit } : {});

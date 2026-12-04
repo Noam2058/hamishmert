@@ -707,3 +707,15 @@ footer.ticker { isolation: isolate; transform: translateZ(0); }
 
 /* שניות (לוח חי) – קטנות יותר ליד השעה */
 .v .ss { font-size: .6em; opacity: .78; margin-inline-start: 1px; }
+/* שבת חנוכה: מסך כניסה משולב – חנוכייה בראש הקשת */
+.sg2.sg-chanuka .sg-mid { padding-top: 34px; gap: 8px; }
+.sg2 .sg-chanukiah { width: 340px; height: auto; overflow: visible; margin-bottom: -6px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
+.sg2 .sg-chanukiah .sg-halo { transform-box: fill-box; transform-origin: center; }
+.sg2 .sg-chanukiah .sg-fl { transform-box: fill-box; transform-origin: 50% 100%; }
+.sg2.sg-chanuka .sg-k { letter-spacing: .08em; font-size: 36px; }
+.sg2.sg-chanuka .sg-t { font-size: 118px; }
+.sg2.sg-chanuka .sg-vine { width: 480px; }
+.sg2.sg-chanuka .sg-ribbon { font-size: 46px; padding: 9px 64px 11px; }
+.sg2.sg-chanuka .sg-chips span:first-child { color: #3a0c1d; background: linear-gradient(180deg, #f6dd96, #d7ac4f); border-color: #f6dd96; }
+.sg2.sg-chanuka .sg-times { margin-top: 2px; padding: 8px 40px; }
+.sg2.sg-chanuka .sg-times b { font-size: 52px; }

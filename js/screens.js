@@ -165,6 +165,9 @@ function greetingFor(ctx) {
       const n = day.hd.deltaDays(new HDate(24, 'Kislev', day.hd.getFullYear()));
       const lit = Math.min(8, Math.max(1, day.afterSunset ? n + 1 : n));
       const nights = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
+      // שבת חנוכה (מיום שישי ועד צאת השבת): מסך משולב – שבת וחנוכה
+      const shabbatNow = day.night ? day.dow === 5 : (day.dow === 5 || day.dow === 6);
+      if (shabbatNow && display.shabbatChanuka !== false) return { kind: 'shabbat-chanuka', lit, title: 'שבת שלום וחנוכה שמח', sub: parsha, candle: `נר ${nights[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}` };
       return { kind: 'chanuka', lit, title: 'חנוכה שמח', sub: `נר ${nights[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}` };
     }
     case 'purim': return { kind: 'purim', title: 'פורים שמח', sub: 'משלוח מנות איש לרעהו ומתנות לאביונים' };
@@ -273,6 +276,27 @@ const SG_STAR = `<svg class="sg-star" viewBox="0 0 600 600" aria-hidden="true">$
 const medal = (k, v, sub) => `<div class="sg-medal${/\d/.test(v) ? '' : ' txt'}"><svg viewBox="0 0 300 300" aria-hidden="true">${GOLD_DEFS}<circle cx="150" cy="150" r="140" fill="url(#sg-gold)"/><circle cx="150" cy="150" r="126" fill="#0f1a3d"/><circle cx="150" cy="150" r="116" fill="none" stroke="url(#sg-gold)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/></svg>
   <div class="sg-mt"><span>${esc(k)}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;
 /** וריאציות: v2 שער בורדו · v3 אבן ירושלמית · v4 מגילה · v5 מדליונים */
+
+/** חנוכייה מוזהבת לראש מסך הכניסה של שבת חנוכה – הנרות הדולקים מימין לשמאל */
+function sgChanukiah(lit = 1) {
+  const cx = 180, top = 58, R = [36, 72, 108, 144];
+  const xs = [324, 288, 252, 216, 144, 108, 72, 36];
+  const arms = R.map((r) => `<path d="M${cx - r} ${top}A${r} ${(r * 0.62).toFixed(1)} 0 0 0 ${cx + r} ${top}" fill="none" stroke="url(#sg-goldv)" stroke-width="7" stroke-linecap="round"/>`).join('');
+  const cups = xs.map((x) => `<rect x="${x - 9}" y="${top - 8}" width="18" height="9" rx="2" fill="url(#sg-gold)"/>`).join('');
+  const flame = (x, y) => `<circle cx="${x}" cy="${y}" r="24" fill="url(#sg-halo)" class="sg-halo"/><path class="sg-fl" d="M${x} ${y - 20}c8 11 11 19 6 26-3 4-9 4-12 0-5-7-2-15 6-26z" fill="url(#sg-flame)"/><path d="M${x} ${y - 7}c3 4 3 7 1 10-1 1-2 1-3 0-1-3-1-6 2-10z" fill="#fff" opacity=".9"/>`;
+  const candles = xs.slice(0, Math.max(0, Math.min(8, lit))).map((x) => `<rect x="${x - 4}" y="${top - 30}" width="8" height="22" rx="2" fill="url(#sg-wax)"/>${flame(x, top - 36)}`).join('');
+  return `<svg class="sg-chanukiah" viewBox="0 -34 360 174" aria-hidden="true">${GOLD_DEFS}
+    ${arms}
+    <path d="M${cx} ${top - 22}V122" stroke="url(#sg-gold)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M${cx - 46} 136h92l-14-16h-64z" fill="url(#sg-gold)"/><ellipse cx="${cx}" cy="120" rx="34" ry="5" fill="url(#sg-gold)"/>
+    <circle cx="${cx}" cy="${top + 30}" r="7" fill="url(#sg-gold)"/>
+    ${cups}
+    <rect x="${cx - 10}" y="${top - 30}" width="20" height="9" rx="2" fill="url(#sg-gold)"/>
+    <rect x="${cx - 4}" y="${top - 52}" width="8" height="22" rx="2" fill="url(#sg-wax)"/>${flame(cx, top - 58)}
+    ${candles}
+  </svg>`;
+}
+
 function shabbatGreetV2(ctx, gr, v = 'v2') {
   const { day, s } = ctx;
   const sh = day.shabbat;
@@ -280,7 +304,8 @@ function shabbatGreetV2(ctx, gr, v = 'v2') {
   const times = [];
   if (sh.candles && !isShabbatNow) times.push(['הדלקת נרות', fmtTime(sh.candles, s.tz, 'floor')]);
   if (sh.havdalah) times.push(['צאת השבת', fmtTime(sh.havdalah, s.tz, 'ceil')]);
-  const chips = [...(sh.specialShabbat || []), ...(sh.mevarchim || [])];
+  const chan = gr.kind === 'shabbat-chanuka';
+  const chips = [...(chan && gr.candle ? [gr.candle] : []), ...(sh.specialShabbat || []).filter((c) => !(chan && /חנוכה/.test(c))), ...(sh.mevarchim || [])];
   let frame = SG_ARCH, side = SG_CANDLE, sides = '';
   if (v === 'v3') frame = SG_STONE;
   if (v === 'v4') { frame = SG_SCROLL; side = SG_CANDLE_SILVER; }
@@ -291,11 +316,12 @@ function shabbatGreetV2(ctx, gr, v = 'v2') {
     sides = `<div class="sg-side r">${right ? medal(right[0], right[1], 'ערב שבת') : medal('שבת קודש', sh.date ? renderHeb(sh.date).replace(/ תש\S+$/, '') : '', '')}</div><div class="sg-side l">${left ? medal(left[0], left[1], 'הבדלה') : ''}</div>`;
   } else sides = `<div class="sg-side r">${side}</div><div class="sg-side l">${side}</div>`;
   const showTimes = v !== 'v5' && times.length;
-  return `<div class="sg2 sg-${v}${chips.length ? ' has-chips' : ''}">
+  return `<div class="sg2 sg-${v}${chips.length ? ' has-chips' : ''}${chan ? ' sg-chanuka' : ''}">
     ${frame}
     ${sides}
     <div class="sg-mid">
-      <div class="sg-k">לכבוד שבת קודש</div>
+      ${chan ? sgChanukiah(gr.lit) : ''}
+      <div class="sg-k">${chan ? 'שבת חנוכה' : 'לכבוד שבת קודש'}</div>
       <div class="sg-t">${esc(gr.title)}</div>
       ${SG_VINE}
       <div class="sg-ribbon"><span>${esc(gr.sub || '')}</span></div>
@@ -314,7 +340,7 @@ export const SCREENS = {
     let img = '';
     // ספר התורה במסך הכניסה – תמונה אמיתית (img/torah.webp); בחגים – האיורים המצוירים
     if (gr.kind === 'torah') return welcomeHtml(ctx, gr);
-    { const gv = GREET_V || ctx.display.shabbatGreet || 'v2'; if (gr.kind === 'shabbat' && /^v[2-5]$/.test(gv || '')) return shabbatGreetV2(ctx, gr, gv); } // ימים רגילים: מסך כניסה בלי איור – מסגרת מעוטרת ומידע להיום
+    { const gv = GREET_V || ctx.display.shabbatGreet || 'v2'; if ((gr.kind === 'shabbat' || gr.kind === 'shabbat-chanuka') && /^v[2-5]$/.test(gv || '')) return shabbatGreetV2(ctx, gr, gv); } // ימים רגילים: מסך כניסה בלי איור – מסגרת מעוטרת ומידע להיום
     try { img = greetingArt(gr.kind, { lit: gr.lit }); } catch { /* */ }
     return `<div class="greet">
       ${img ? `<img class="art" src="${img}" alt="">` : ''}

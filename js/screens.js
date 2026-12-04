@@ -277,25 +277,35 @@ const medal = (k, v, sub) => `<div class="sg-medal${/\d/.test(v) ? '' : ' txt'}"
   <div class="sg-mt"><span>${esc(k)}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;
 /** וריאציות: v2 שער בורדו · v3 אבן ירושלמית · v4 מגילה · v5 מדליונים */
 
-/** חנוכייה מוזהבת לראש מסך הכניסה של שבת חנוכה – הנרות הדולקים מימין לשמאל */
+/** חנוכייה מוזהבת לראש מסך הכניסה של שבת חנוכה – קנים בקשתות, כפתורים וגביעים; השמש מחובר לגזע; הנרות הדולקים מימין לשמאל */
 function sgChanukiah(lit = 1) {
-  const cx = 180, top = 58, R = [36, 72, 108, 144];
-  const xs = [324, 288, 252, 216, 144, 108, 72, 36];
-  const arms = R.map((r) => `<path d="M${cx - r} ${top}A${r} ${(r * 0.62).toFixed(1)} 0 0 0 ${cx + r} ${top}" fill="none" stroke="url(#sg-goldv)" stroke-width="7" stroke-linecap="round"/>`).join('');
-  const cups = xs.map((x) => `<rect x="${x - 9}" y="${top - 8}" width="18" height="9" rx="2" fill="url(#sg-gold)"/>`).join('');
-  const flame = (x, y) => `<circle cx="${x}" cy="${y}" r="24" fill="url(#sg-halo)" class="sg-halo"/><path class="sg-fl" d="M${x} ${y - 20}c8 11 11 19 6 26-3 4-9 4-12 0-5-7-2-15 6-26z" fill="url(#sg-flame)"/><path d="M${x} ${y - 7}c3 4 3 7 1 10-1 1-2 1-3 0-1-3-1-6 2-10z" fill="#fff" opacity=".9"/>`;
-  const candles = xs.slice(0, Math.max(0, Math.min(8, lit))).map((x) => `<rect x="${x - 4}" y="${top - 30}" width="8" height="22" rx="2" fill="url(#sg-wax)"/>${flame(x, top - 36)}`).join('');
-  return `<svg class="sg-chanukiah" viewBox="0 -34 360 174" aria-hidden="true">${GOLD_DEFS}
+  const cx = 210, top = 78, R = [44, 88, 132, 176];
+  const xs = [386, 342, 298, 254, 166, 122, 78, 34];
+  const arc = (r) => `M${cx - r} ${top}A${r} ${(r * 0.56).toFixed(1)} 0 0 0 ${cx + r} ${top}`;
+  const arms = R.map((r) => `<path d="${arc(r)}" fill="none" stroke="#6e4c14" stroke-width="10" stroke-linecap="round"/><path d="${arc(r)}" fill="none" stroke="url(#sg-goldv)" stroke-width="6.5" stroke-linecap="round"/>`).join('');
+  const knobs = R.map((r) => { const ry = r * 0.56, t = Math.PI * 0.75; return [-1, 1].map((sgn) => `<circle cx="${(cx + sgn * r * Math.cos(Math.PI - t) * -1).toFixed(1)}" cy="${(top + ry * Math.sin(t)).toFixed(1)}" r="5.2" fill="url(#sg-gold)" stroke="#6e4c14" stroke-width="1.2"/>`).join(''); }).join('');
+  const cup = (x, y, w = 11) => `<path d="M${x - w} ${y - 11}Q${x - w + 1} ${y} ${x} ${y + 2}Q${x + w - 1} ${y} ${x + w} ${y - 11}Z" fill="url(#sg-gold)" stroke="#6e4c14" stroke-width="1.2"/><ellipse cx="${x}" cy="${y - 11}" rx="${w + 1}" ry="2.6" fill="#fff1c2" stroke="#6e4c14" stroke-width="1"/>`;
+  const flame = (x, y) => `<circle cx="${x}" cy="${y}" r="26" fill="url(#sg-halo)" class="sg-halo"/><path class="sg-fl" d="M${x} ${y - 21}c8 11 11 19 6 26-3 4-9 4-12 0-5-7-2-15 6-26z" fill="url(#sg-flame)"/><path d="M${x} ${y - 8}c3 4 3 7 1 10-1 1-2 1-3 0-1-3-1-6 2-10z" fill="#fff" opacity=".9"/>`;
+  const candle = (x, y) => `<rect x="${x - 4.5}" y="${y - 28}" width="9" height="28" rx="2" fill="url(#sg-wax)"/><path d="M${x - 2} ${y - 25}v10" stroke="#fff" stroke-width="1.6" opacity=".7"/><path d="M${x} ${y - 28}v-5" stroke="#3a2a12" stroke-width="1.6"/>${flame(x, y - 40)}`;
+  const n = Math.max(0, Math.min(8, lit));
+  const shTop = top - 34; // גביע השמש – על ראש הגזע
+  return `<svg class="sg-chanukiah" viewBox="0 -40 420 250" aria-hidden="true">${GOLD_DEFS}
     ${arms}
-    <path d="M${cx} ${top - 22}V122" stroke="url(#sg-gold)" stroke-width="9" stroke-linecap="round"/>
-    <path d="M${cx - 46} 136h92l-14-16h-64z" fill="url(#sg-gold)"/><ellipse cx="${cx}" cy="120" rx="34" ry="5" fill="url(#sg-gold)"/>
-    <circle cx="${cx}" cy="${top + 30}" r="7" fill="url(#sg-gold)"/>
-    ${cups}
-    <rect x="${cx - 10}" y="${top - 30}" width="20" height="9" rx="2" fill="url(#sg-gold)"/>
-    <rect x="${cx - 4}" y="${top - 52}" width="8" height="22" rx="2" fill="url(#sg-wax)"/>${flame(cx, top - 58)}
-    ${candles}
+    <path d="M${cx} ${shTop}V172" stroke="#6e4c14" stroke-width="12" stroke-linecap="round"/><path d="M${cx} ${shTop}V172" stroke="url(#sg-gold)" stroke-width="8.5" stroke-linecap="round"/>
+    ${[top + 6, top + 40, top + 74].map((y) => `<ellipse cx="${cx}" cy="${y}" rx="9" ry="6" fill="url(#sg-gold)" stroke="#6e4c14" stroke-width="1.2"/>`).join('')}
+    ${knobs}
+    <path d="M${cx - 30} 186h60l-10-14h-40z" fill="url(#sg-gold)" stroke="#6e4c14" stroke-width="1.2"/>
+    <ellipse cx="${cx}" cy="172" rx="22" ry="4.5" fill="url(#sg-gold)" stroke="#6e4c14" stroke-width="1"/>
+    <path d="M${cx - 62} 200h124l-22-14h-80z" fill="url(#sg-gold)" stroke="#6e4c14" stroke-width="1.2"/>
+    <ellipse cx="${cx}" cy="200" rx="64" ry="6" fill="url(#sg-goldv)" stroke="#6e4c14" stroke-width="1"/>
+    ${xs.map((x) => cup(x, top)).join('')}
+    ${cup(cx, shTop, 13)}
+    ${candle(cx, shTop - 11)}
+    ${xs.slice(0, n).map((x) => candle(x, top - 11)).join('')}
   </svg>`;
 }
+/** קישוט קטן לשורת ההערות (נר חנוכה · שבת מברכים) */
+const SG_NOTE_ORN = `<svg class="sg-norn" viewBox="0 0 90 20" aria-hidden="true"><path d="M2 10h46" stroke="#e2bd65" stroke-width="1.6"/><path d="M48 10c6-8 14-8 18 0c-4 8-12 8-18 0z" fill="none" stroke="#e2bd65" stroke-width="1.6"/><path d="M74 10l7-7 7 7-7 7z" fill="#e2bd65"/><circle cx="66" cy="10" r="2.2" fill="#e2bd65"/></svg>`;
 
 function shabbatGreetV2(ctx, gr, v = 'v2') {
   const { day, s } = ctx;
@@ -320,14 +330,13 @@ function shabbatGreetV2(ctx, gr, v = 'v2') {
     ${frame}
     ${sides}
     <div class="sg-mid">
-      ${chan ? sgChanukiah(gr.lit) : ''}
-      <div class="sg-k">${chan ? 'שבת חנוכה' : 'לכבוד שבת קודש'}</div>
+      ${chan ? sgChanukiah(gr.lit) : '<div class="sg-k">לכבוד שבת קודש</div>'}
       <div class="sg-t">${esc(gr.title)}</div>
       ${SG_VINE}
       <div class="sg-ribbon"><span>${esc(gr.sub || '')}</span></div>
-      ${chips.length ? `<div class="sg-chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
+      ${chips.length ? (chan ? `<div class="sg-notes">${SG_NOTE_ORN}${chips.map((c) => `<span>${esc(c)}</span>`).join('<i></i>')}${SG_NOTE_ORN}</div>` : `<div class="sg-chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>`) : ''}
       ${showTimes ? `<div class="sg-times">${times.map(([k, val]) => `<div><span>${k}</span><b>${val}</b></div>`).join('<i></i>')}</div>` : ''}
-      ${s.name ? `<div class="sg-n">${esc(s.name)}</div>` : ''}
+      ${s.name && !chan ? `<div class="sg-n">${esc(s.name)}</div>` : ''}
     </div>
   </div>`;
 }

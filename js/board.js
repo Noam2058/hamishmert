@@ -229,7 +229,7 @@ function bgFor(item, index) {
   const holiday = params.get('holiday') || ctx.day.holiday;
   const holidayOn = disp.holidayDesign !== false && holidayHasDesign(holiday);
   if (disp.bgImage && !holidayOn && item.type !== 'memorials' && !params.get('scene')) return Promise.resolve(disp.bgImage.replace(/"/g, ''));
-  const scene = sceneForSlide({ screen: item.type, index, holiday, theme: disp.theme, display: disp });
+  const scene = params.get('bgscene') || sceneForSlide({ screen: item.type, index, holiday, theme: disp.theme, display: disp });
   const day = ctx.day;
   const lit = (day.afterSunset ? chanukaDay(day.next.hd) : chanukaDay(day.hd)) || 8;
   return renderScene(scene, disp.theme, scene === 'chanukaWindow' ? { lit } : {});

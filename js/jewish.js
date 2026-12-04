@@ -248,6 +248,14 @@ function rainSeason(hd, il, civil) {
   return { geshem, matar };
 }
 
+// שם האירוע לכותרת: "חנוכה – נר ראשון" במקום "חנוכה: א׳ נר"
+const NIGHTS_HE = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
+function evLabel(e) {
+  const m = /^Chanukah: (\d) Candles?$/.exec(e.getDesc());
+  if (m) return `חנוכה – נר ${NIGHTS_HE[+m[1]]}`;
+  if (/^Chanukah: 8th Day$/.test(e.getDesc())) return 'חנוכה – זאת חנוכה';
+  return noNikud(e.render(HE));
+}
 /** יום בחנוכה (1–8) או 0. כ"ד כסלו הוא ערב חנוכה ואינו נחשב */
 export function chanukaDay(hd) {
   const start = new HDate(25, 'Kislev', hd.getFullYear());
@@ -536,7 +544,7 @@ function buildDay(civil, s) {
     hebDate: heFix(hd.renderGematriya(true)),
     gregDate: civil.toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }),
     weekday: weekdayHe(dow),
-    events: holidays.filter((e) => !HIDE_EV.test(e.getDesc())).map((e) => noNikud(e.render(HE))),
+    events: holidays.filter((e) => !HIDE_EV.test(e.getDesc())).map(evLabel),
     // ערב חג אמיתי בלבד (לא "ערב" של יום זיכרון/אירוע קטן)
     erevChag: !(hol.some((e) => e.getFlags() & flags.CHAG)) ? (holT.find((e) => e.getFlags() & flags.CHAG) ? noNikud(holT.find((e) => e.getFlags() & flags.CHAG).render(HE)) : '') : '',
     eventsTomorrow: holidaysTomorrow.map((e) => noNikud(e.render(HE))),
@@ -556,7 +564,7 @@ function buildDay(civil, s) {
     learning: dailyLearning(hd, s.learning),
     next: {
       hd: hdNext, hebDate: heFix(hdNext.renderGematriya(true)),
-      events: holidaysTomorrow.filter((e) => !HIDE_EV.test(e.getDesc())).map((e) => noNikud(e.render(HE))),
+      events: holidaysTomorrow.filter((e) => !HIDE_EV.test(e.getDesc())).map(evLabel),
       // לעיצוב ולברכה בלילה (אחרי צאת הכוכבים היום העברי הבא כבר התחיל)
       tags: dayTags(hdNext, holT, dowNext, []),
       changes: tefilaChanges(hdNext, s, holT, true),

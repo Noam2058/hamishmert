@@ -1,6 +1,6 @@
 // המסכים של הלוח. כל מסך מחזיר HTML, מערך של שקפים, או null כשאין מה להציג.
 import { cachedHalacha, DEFAULT_START } from './halacha-sa.js';
-import { zmanimFor, moladInfo, computeDay, minToHhmm, fmtTime, minutesOf, ZMAN_LABEL, ZMANIM, inHebrewRange, yahrzeitIn, birthdayIn, renderHeb, hhmmToMin, zmanRound , weekdayHe } from './jewish.js';
+import { zmanimFor, moladInfo, computeDay, minToHhmm, fmtTime, minutesOf, ZMAN_LABEL, ZMANIM, inHebrewRange, yahrzeitIn, birthdayIn, renderHeb, hhmmToMin, zmanRound , weekdayHe, shabbatChanukaLit, NIGHTS_HE } from './jewish.js';
 import { HDate } from './lib.js';
 import { daysLabel, resolveTime } from './prayers.js';
 import { cachedMishna } from './mishna.js';
@@ -159,15 +159,15 @@ function greetingFor(ctx) {
     return null;
   };
   if (/Erev Rosh Hashana/.test(descs)) return { kind: 'yamim-noraim', title: 'שנה טובה ומתוקה', sub: 'כתיבה וחתימה טובה' };
+  // שבת חנוכה (מהדלקת הנרות ביום שישי ועד צאת השבת): מסך משולב – שבת וחנוכה
+  { const lit = display.shabbatChanuka !== false ? shabbatChanukaLit(day, ctx.now || new Date()) : 0;
+    if (lit) return { kind: 'shabbat-chanuka', lit, title: 'שבת שלום וחנוכה שמח', sub: parsha, candle: `נר ${NIGHTS_HE[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}` }; }
   switch (day.season) {
     case 'chanuka': {
       // הנר הראשון מודלק בערב כ"ד כסלו; טבת באותה שנה עברית כמו כסלו
       const n = day.hd.deltaDays(new HDate(24, 'Kislev', day.hd.getFullYear()));
       const lit = Math.min(8, Math.max(1, day.afterSunset ? n + 1 : n));
       const nights = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
-      // שבת חנוכה (מיום שישי ועד צאת השבת): מסך משולב – שבת וחנוכה
-      const shabbatNow = day.night ? day.dow === 5 : (day.dow === 5 || day.dow === 6);
-      if (shabbatNow && display.shabbatChanuka !== false) return { kind: 'shabbat-chanuka', lit, title: 'שבת שלום וחנוכה שמח', sub: parsha, candle: `נר ${nights[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}` };
       return { kind: 'chanuka', lit, title: 'חנוכה שמח', sub: `נר ${nights[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}` };
     }
     case 'purim': return { kind: 'purim', title: 'פורים שמח', sub: 'משלוח מנות איש לרעהו ומתנות לאביונים' };
@@ -310,7 +310,7 @@ const SG_NOTE_ORN = `<svg class="sg-norn" viewBox="0 0 90 20" aria-hidden="true"
 function shabbatGreetV2(ctx, gr, v = 'v2') {
   const { day, s } = ctx;
   const sh = day.shabbat;
-  const isShabbatNow = day.dow === 6 || (day.dow === 5 && day.afterSunset);
+  const isShabbatNow = day.dow === 6 || (day.dow === 5 && (day.afterSunset || (sh.candles && (ctx.now || new Date()) >= sh.candles)));
   const times = [];
   if (sh.candles && !isShabbatNow) times.push(['הדלקת נרות', fmtTime(sh.candles, s.tz, 'floor')]);
   if (sh.havdalah) times.push(['צאת השבת', fmtTime(sh.havdalah, s.tz, 'ceil')]);

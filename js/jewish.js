@@ -262,6 +262,20 @@ export function chanukaDay(hd) {
   const n = hd.deltaDays(start) + 1;
   return n >= 1 && n <= 8 ? n : 0;
 }
+/**
+ * שבת חנוכה – כמה נרות דולקים (0 אם לא שבת חנוכה עכשיו).
+ * מיום שישי מזמן הדלקת הנרות (נרות חנוכה מודלקים לפני נרות שבת) ועד צאת השבת;
+ * ביום שישי של חנוכה לפני הדלקת הנרות – הנר של אמש.
+ */
+export function shabbatChanukaLit(day, now) {
+  if (day.dow === 5) {
+    const lit = day.shabbat?.candles && now >= day.shabbat.candles;
+    if (day.night || lit) return chanukaDay(day.next.hd);
+    return chanukaDay(day.hd);
+  }
+  if (day.dow === 6 && !day.night) return chanukaDay(day.hd);
+  return 0;
+}
 // אירועים אמיתיים של היום (בלי "ערב ...", בלי ערב חנוכה ובלי תענית בכורות)
 const realDescs = (holidays) => holidays.map((e) => e.getDesc())
   .filter((d) => !/^Erev |Chanukah: 1 Candle|Ta'anit Bechorot/.test(d));

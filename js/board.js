@@ -1,5 +1,5 @@
 // מנוע הלוח: שעון, פס עליון, רוטציית מסכים, פס גולל, מצב לילה ועבודה בלי אינטרנט.
-import { computeDay, fmtTime, tzParts, hhmmToMin, chanukaDay, NIGHTS_HE } from './jewish.js';
+import { computeDay, fmtTime, tzParts, hhmmToMin, chanukaDay, NIGHTS_HE, shabbatChanukaLit } from './jewish.js';
 import { prayersForDay, weeklyPrayers, lessonsForDay } from './prayers.js';
 import { SCREENS, LIVE_SCREENS, tickerItems, nextPrayer } from './screens.js';
 import { load, subscribe } from './store.js';
@@ -109,12 +109,14 @@ function renderHeader() {
   const isCh = (e) => /חנוכה/.test(e);
   const chDay = chanukaDay(day.hd);
   const chToday = day.events.filter(isCh);
-  const evs = day.afterSunset
+  // ביום שישי – מרגע הדלקת הנרות כבר שבת (וגם נר חנוכה כבר דולק)
+  const lit = day.afterSunset || (day.dow === 5 && sh.candles && nowDate() >= sh.candles);
+  const evs = lit
     ? [...chToday.filter((e) => /נר/.test(e)), ...day.next.events.filter((e) => !isCh(e))]
     : [...(chToday.length ? [chDay ? `נר ${NIGHTS_HE[chDay]} של חנוכה` : 'ערב חנוכה'] : []), ...day.events.filter((e) => !isCh(e))];
   const extra = [];
-  if (day.dow === 5 && !day.afterSunset) extra.push('ערב שבת קודש');
-  if (day.erevChag && !day.afterSunset && !evs.some((e) => /^ערב/.test(e))) extra.push(`ערב ${day.erevChag}`);
+  if (day.dow === 5 && !lit) extra.push('ערב שבת קודש');
+  if (day.erevChag && !lit && !evs.some((e) => /^ערב/.test(e))) extra.push(`ערב ${day.erevChag}`);
   $('#event').textContent = [...evs, ...extra].slice(0, 2).join(' · ');
 }
 const WD = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -231,8 +233,7 @@ function bgFor(item, index) {
   if (disp.bgImage && !holidayOn && item.type !== 'memorials' && !params.get('scene')) return Promise.resolve(disp.bgImage.replace(/"/g, ''));
   let scene = params.get('bgscene') || sceneForSlide({ screen: item.type, index, holiday, theme: disp.theme, display: disp });
   // שבת חנוכה: מסך הכניסה המשולב – על רקע "ירושלים בכניסת שבת"
-  { const d = ctx.day; const shabbatNow = d.night ? d.dow === 5 : (d.dow === 5 || d.dow === 6);
-    if (!params.get('bgscene') && item.type === 'greeting' && holiday === 'chanuka' && shabbatNow && disp.shabbatChanuka !== false && disp.holidayDesign !== false && disp.scene !== 'none') scene = 'shabbatEve'; }
+  if (!params.get('bgscene') && item.type === 'greeting' && disp.shabbatChanuka !== false && disp.scene !== 'none' && shabbatChanukaLit(ctx.day, ctx.now || nowDate())) scene = 'shabbatEve';
   const day = ctx.day;
   const lit = (day.afterSunset ? chanukaDay(day.next.hd) : chanukaDay(day.hd)) || 8;
   return renderScene(scene, disp.theme, scene === 'chanukaWindow' ? { lit } : {});

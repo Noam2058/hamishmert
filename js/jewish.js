@@ -248,12 +248,12 @@ function rainSeason(hd, il, civil) {
   return { geshem, matar };
 }
 
-// שם האירוע לכותרת: "חנוכה – נר ראשון" במקום "חנוכה: א׳ נר"
-const NIGHTS_HE = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
+// שם האירוע לכותרת: "נר ראשון של חנוכה" במקום "חנוכה: א׳ נר"
+export const NIGHTS_HE = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
 function evLabel(e) {
   const m = /^Chanukah: (\d) Candles?$/.exec(e.getDesc());
-  if (m) return `חנוכה – נר ${NIGHTS_HE[+m[1]]}`;
-  if (/^Chanukah: 8th Day$/.test(e.getDesc())) return 'חנוכה – זאת חנוכה';
+  if (m) return `נר ${NIGHTS_HE[+m[1]]} של חנוכה`;
+  if (/^Chanukah: 8th Day$/.test(e.getDesc())) return 'נר שמיני של חנוכה';
   return noNikud(e.render(HE));
 }
 /** יום בחנוכה (1–8) או 0. כ"ד כסלו הוא ערב חנוכה ואינו נחשב */

@@ -299,13 +299,14 @@ body.offline .sync i { background: #e0605a; box-shadow: 0 0 0 3px color-mix(in s
 #stage.has-scene .screen-title { text-shadow: 0 3px 12px rgba(0,0,0,.6); }
 
 /* ---------- מסך ברכה ---------- */
-.greet { flex: 1; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 40px; }
+.greet { flex: 1; display: grid; grid-template-columns: .92fr 1.08fr; align-items: center; gap: 30px; }
 .greet .art { width: 100%; max-height: 790px; object-fit: contain; filter: drop-shadow(0 26px 40px rgba(0,0,0,.45)); }
 .greet .words { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 40px 30px;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--head-band) 55%, transparent), transparent); }
-.greet .gt { font: 900 128px/1.05 var(--display); color: var(--gold-2); text-shadow: 0 6px 24px rgba(0,0,0,.55); text-wrap: balance; }
-.greet .gs { font: 700 54px/1.25 var(--display); color: var(--on-field); text-shadow: 0 3px 14px rgba(0,0,0,.6); text-wrap: balance; }
-.greet .gn { font: 600 34px var(--body); color: color-mix(in srgb, var(--on-field) 80%, transparent); }
+.greet .gt { font: 900 150px/1.05 var(--display); color: var(--gold-2); text-shadow: 0 6px 24px rgba(0,0,0,.55); text-wrap: balance; }
+.greet .gs { font: 800 70px/1.2 var(--display); color: var(--on-field); text-shadow: 0 3px 14px rgba(0,0,0,.6); text-wrap: balance; }
+.greet .gx { font: 800 60px/1.2 var(--display); color: var(--gold-2); text-shadow: 0 3px 14px rgba(0,0,0,.6); text-wrap: balance; }
+.greet .gn { font: 700 42px var(--body); color: color-mix(in srgb, var(--on-field) 80%, transparent); }
 .greet .flourish { width: 420px; height: 26px; color: var(--gold-2); }
 [data-theme="modern"] .greet .gt { color: var(--gold); text-shadow: none; }
 [data-theme="modern"] .greet .gs, [data-theme="modern"] .greet .gn { text-shadow: none; }

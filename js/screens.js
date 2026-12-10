@@ -161,14 +161,17 @@ function greetingFor(ctx) {
   if (/Erev Rosh Hashana/.test(descs)) return { kind: 'yamim-noraim', title: 'שנה טובה ומתוקה', sub: 'כתיבה וחתימה טובה' };
   // שבת חנוכה (מהדלקת הנרות ביום שישי ועד צאת השבת): מסך משולב – שבת וחנוכה
   { const lit = display.shabbatChanuka !== false ? shabbatChanukaLit(day, ctx.now || new Date()) : 0;
-    if (lit) return { kind: 'shabbat-chanuka', lit, title: 'שבת שלום וחנוכה שמח', sub: parsha, candle: `נר ${NIGHTS_HE[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}` }; }
+    if (lit) { const rc = tags.includes('rosh-chodesh') ? ((day.night ? day.next.events : day.events).find((e) => /ראש חודש/.test(e)) || 'ראש חודש') : '';
+      return { kind: 'shabbat-chanuka', lit, title: 'שבת שלום וחנוכה שמח', sub: parsha, candle: `נר ${NIGHTS_HE[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}${rc ? ` · ${rc}` : ''}` }; } }
   switch (day.season) {
     case 'chanuka': {
       // הנר הראשון מודלק בערב כ"ד כסלו; טבת באותה שנה עברית כמו כסלו
       const n = day.hd.deltaDays(new HDate(24, 'Kislev', day.hd.getFullYear()));
       const lit = Math.min(8, Math.max(1, day.afterSunset ? n + 1 : n));
       const nights = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
-      return { kind: 'chanuka', lit, title: 'חנוכה שמח', sub: `נר ${nights[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}` };
+      // ראש חודש טבת בתוך חנוכה – גם וגם
+      const rc = tags.includes('rosh-chodesh') ? `${(day.night ? day.next.events : day.events).find((e) => /ראש חודש/.test(e)) || 'ראש חודש'} · חודש טוב` : '';
+      return { kind: 'chanuka', lit, title: 'חנוכה שמח', sub: `נר ${nights[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}`, extra: rc };
     }
     case 'purim': return { kind: 'purim', title: 'פורים שמח', sub: 'משלוח מנות איש לרעהו ומתנות לאביונים' };
     case 'pesach': return { kind: 'pesach', title: 'חג כשר ושמח', sub: /Chol/.test(descs) ? 'מועדים לשמחה' : 'זמן חרותנו' };
@@ -353,7 +356,7 @@ export const SCREENS = {
     try { img = greetingArt(gr.kind, { lit: gr.lit }); } catch { /* */ }
     return `<div class="greet">
       ${img ? `<img class="art" src="${img}" alt="">` : ''}
-      <div class="words"><div class="gt">${esc(gr.title)}</div>${flourish}<div class="gs">${esc(gr.sub || '')}</div>
+      <div class="words"><div class="gt">${esc(gr.title)}</div>${flourish}<div class="gs">${esc(gr.sub || '')}</div>${gr.extra ? `<div class="gx">${esc(gr.extra)}</div>` : ''}
       ${ctx.s.name ? `<div class="gn">${esc(ctx.s.name)}</div>` : ''}</div></div>`;
   },
 

@@ -1,0 +1,6 @@
+== 1-online: {"loading":"","date":"א׳ טבת תשפ״ז","event":"נר שביעי של חנוכה · ראש חודש טבת","holiday":"chanuka","season":"chanuka","warn":"","slides":12,"sw":true}
+== 2-offline-reload: {"loading":"","date":"א׳ טבת תשפ״ז","event":"נר שביעי של חנוכה · ראש חודש טבת","holiday":"chanuka","season":"chanuka","warn":"","slides":12,"sw":true}
+== 3-offline-running: {"loading":"","date":"א׳ טבת תשפ״ז","event":"נר שביעי של חנוכה · ראש חודש טבת","holiday":"chanuka","season":"chanuka","warn":"","slides":12,"sw":true}
+== 4-offline-bad-clock: {"loading":"","date":"כ״ו כסלו תשפ״ו","event":"נר שני של חנוכה","holiday":"chanuka","season":"chanuka","warn":"השעון של המכשיר לא מכוון\n\nהמכשיר מראה 16.12.2025 10:00, לפני הפעם האחרונה שהלוח פעל – לכן הזמנים בלוח לא נכונים.\n\nחברו את המכשיר לאינטרנט (הלוח יתקן לבד), או כוונו תאריך ושעה בהגדרות המכשיר.","slides":10,"sw":true}
+== 5-net-back-no-reload: {"loading":"","date":"א׳ טבת תשפ״ז","event":"נר שביעי של חנוכה · ראש חודש טבת","holiday":"chanuka","season":"chanuka","warn":"","slides":12,"sw":true}
+== 6-online-bad-clock: {"loading":"","date":"א׳ טבת תשפ״ז","event":"נר שביעי של חנוכה · ראש חודש טבת","holiday":"chanuka","season":"chanuka","warn":"","slides":12,"sw":true}

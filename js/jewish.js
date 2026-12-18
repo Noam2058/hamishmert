@@ -303,7 +303,7 @@ export function tefilaChanges(hd, s, holidays, night = false) {
   if (m === 7 && d <= 10) out.push('המלך הקדוש · המלך המשפט · זכרנו · מי כמוך · וכתוב · ובספר חיים');
   if (has(/Rosh Chodesh|Pesach|Sukkot|Shavuot|Shmini Atzeret|Simchat Torah/)) out.push('יעלה ויבוא');
   if (chanukaDay(hd)) out.push('על הניסים (חנוכה)');
-  if (has(/^Purim|Shushan Purim/)) out.push('על הניסים (פורים)');
+  if (has(/^Purim/)) out.push('על הניסים (פורים)'); // בשושן פורים (עיר לא מוקפת) לא אומרים
   if (has(PUBLIC_FAST) && !has(/Yom Kippur(?! Katan)/)) out.push('עננו (בתפילת מנחה)');
 
   try {

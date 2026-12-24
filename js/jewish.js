@@ -310,6 +310,7 @@ export function tefilaChanges(hd, s, holidays, night = false) {
     let h = HebrewCalendar.hallel(hd, il);
     if (chanukaDay(hd)) h = 2;
     else if (m === 9 && d === 24) h = 0; // ערב חנוכה
+    else if (m === 2 && d === 14) h = 0; // פסח שני – אין אומרים הלל (hebcal מחזיר בטעות חצי הלל)
     if (h === 2) out.push('הלל שלם');
     else if (h === 1) out.push('חצי הלל');
   } catch { /* */ }

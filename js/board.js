@@ -129,7 +129,6 @@ let LITE = false;
 const isV2 = () => (params.get('design') || DATA?.display?.design || 'v2') !== 'v1';
 function applyPerf() {
   document.documentElement.classList.toggle('v2', isV2());
-  { const l = params.get('look'); if (l && isV2()) document.documentElement.dataset.look = l; }
   const pref = params.has('lite') ? 'lite' : params.has('full') ? 'full' : (DATA?.display?.performance || 'auto');
   const weak = /Android/i.test(navigator.userAgent) && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2);
   const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820; // טלפון/טאבלט קטן – חסכוני, כדי שלא יקרוס

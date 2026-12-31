@@ -1,12 +1,17 @@
 // Service Worker: שומר את קוד הלוח, הספריות והגופנים כדי שהלוח יעבוד גם בלי אינטרנט.
-const VERSION = 'shulboard-v16';
+const VERSION = 'shulboard-v17';
+// ציורי הרקע והעיטורים: מהמטמון קודם, ונשמרים גם בין גרסאות – כדי לא להוריד אותם שוב דרך ראוטר ה-SIM.
+// מחליפים ציור? מעלים את המספר כאן.
+const IMG_CACHE = 'shulboard-img-1';
 // ספריות חיצוניות – נשמרות כבר בהתקנה, כדי שהלוח יעלה גם בלי אינטרנט
 const CDN = [
   'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@500;600;700;800&family=Suez+One&display=swap',
 ];
 const SHELL = [
   './', './index.html', './m.html', './config.js', './manifest.webmanifest', './m.webmanifest',
-  './css/board.css', './css/mobile.css',
+  './css/board.css', './css/v2.css', './fonts/fonts.css',
+  './img/orn/keter.webp', './img/orn/corner-l.webp', './img/orn/corner-r.webp',
+  './css/mobile.css',
   './js/board.js', './js/build.js', './js/mobile.js', './js/jewish.js', './js/prayers.js', './js/screens.js',
   './js/store.js', './js/defaults.js', './js/lib.js', './js/art.js', './js/scenes.js', './js/halacha-sa.js', './js/ann.js', './js/mishna.js', './js/holidays.js', './data/netz-chai.json',
   './vendor/hebcal.js', './vendor/supabase.js',
@@ -18,7 +23,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== 'shulboard-scenes').map((k) => caches.delete(k))))
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== 'shulboard-scenes' && k !== IMG_CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -36,6 +41,17 @@ self.addEventListener('fetch', (e) => {
   if (url.hostname.endsWith('supabase.co')) return;
   // טקסט השולחן ערוך – הלוח שומר אותו בעצמו (localStorage)
   if (url.hostname.endsWith('sefaria.org')) return;
+
+  if (url.origin === location.origin && url.pathname.includes('/img/')) {
+    e.respondWith(caches.open(IMG_CACHE).then(async (c) => {
+      const hit = await c.match(e.request, { ignoreSearch: true });
+      if (hit) return hit;
+      const res = await fetch(e.request);
+      if (res.ok) c.put(e.request, res.clone());
+      return res;
+    }));
+    return;
+  }
 
   const immutable = url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'fonts.gstatic.com';
   if (immutable) {

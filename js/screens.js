@@ -102,10 +102,12 @@ function zmanimRows(ctx, keys, compact) {
   const { day, s } = ctx;
   const nowMin = minutesOf(ctx.now, s.tz);
   const zm = shownZmanim(ctx);
+  // הזמן הבא היום – מודגש
+  const nextKey = day.night ? null : (s.zmanimShown || []).filter((k) => zm[k] && zm[k] >= ctx.now).sort((a, b) => zm[a] - zm[b])[0];
   return `<div class="rows${compact ? ' compact' : ''}">${keys.map((k) => {
     const t = zm[k];
     const past = !day.night && t && minutesOf(t, s.tz) < nowMin && !(k === 'chatzotNight');
-    return `<div class="row ${past ? 'past' : ''}"><div class="k">${esc(ZMAN_LABEL[k])}</div><div class="v">${secSmall(fmtTime(t, s.tz, zmanRound(k, s)))}</div></div>`;
+    return `<div class="row ${past ? 'past' : ''}${k === nextKey ? ' znext' : ''}"><div class="k">${esc(ZMAN_LABEL[k])}</div><div class="v">${secSmall(fmtTime(t, s.tz, zmanRound(k, s)))}</div></div>`;
   }).join('')}</div>`;
 }
 

@@ -1,0 +1,56 @@
+/* גרסה 2 – רקעים ועיטורים מצוירים. הכול תחת html.v2, כדי שאפשר יהיה לחזור לעיצוב הקודם בלחיצה */
+
+/* ---------- פס עליון: שם בית הכנסת גדול יותר ---------- */
+.v2 header.band { grid-template-columns: 1fr 700px 1fr; }
+.v2 .band .shul { font-size: 46px; font-weight: 900; line-height: 1.1; max-width: 700px; letter-spacing: .3px; }
+.v2 .band .clock { font-size: 94px; line-height: .92; }
+.v2 .band .clockbox { padding-bottom: 12px; }
+.v2 .band .clock .sec { font-size: 40px; vertical-align: 42px; }
+.v2 .band .heb { font-size: 54px; }
+.v2 .band .greg { font-size: 28px; }
+.v2 .band .parsha { font-size: 52px; }
+.v2 .band .parsha small { font-size: 30px; }
+.v2 .band .event { font-size: 33px; }
+
+/* ---------- הציור נשאר הכוכב: צעיף קל, ורק היכן שצריך ---------- */
+.v2 #stage.has-scene { --veil-top: rgba(5, 12, 28, .16); --veil-bottom: rgba(5, 12, 28, .26); }
+.v2 #stage.has-scene header.band { background: linear-gradient(180deg, color-mix(in srgb, var(--head-band) 90%, transparent), color-mix(in srgb, var(--head-band) 58%, transparent)); }
+
+/* הציור מוצג נקי לרגע לפני שהכרטיסים עולים */
+.v2 .screen.reveal.on { transition: opacity .8s ease .95s; }
+.v2.lite .screen.reveal.on { transition-delay: .3s; }
+
+/* ---------- כרטיסים ---------- */
+.v2 .grid, .v2 .hero { margin-inline: 58px; gap: 32px; }
+.v2 .grid > .card, .v2 .hero > .card { padding: 58px 38px 40px; }
+.v2 #stage.has-scene .card { background: linear-gradient(180deg, color-mix(in srgb, var(--parchment) 97%, transparent), color-mix(in srgb, var(--parchment-2) 97%, transparent)); }
+.v2 #stage.has-scene .card.mem, .v2 #stage.has-scene .ann.memorial { background: linear-gradient(180deg, rgba(35,40,58,.95), rgba(23,27,40,.95)); }
+
+/* פינות מצוירות (רימון, זית וזהב) */
+.v2 .card:not(.mem)::before { inset: 14px; opacity: 1;
+  background: url("../img/orn/corner-l.webp") top left / 132px no-repeat, url("../img/orn/corner-r.webp") top right / 132px no-repeat; }
+/* כתר תורה בראש הכרטיס */
+.v2 .grid > .card:not(.mem)::after, .v2 .hero > .card::after, .v2 .halacha::after, .v2 .omer::after {
+  width: 216px; height: 88px; top: -46px; border-radius: 0; box-shadow: none;
+  background: url("../img/orn/keter.webp") center bottom / contain no-repeat; }
+.v2 .card h3 { font-size: 50px; }
+
+/* הזמן הבא היום */
+.v2 .row.znext { background: color-mix(in srgb, var(--next-ink) 11%, transparent); border-radius: 12px; border-bottom-color: transparent; }
+.v2 .row.znext .k, .v2 .row.znext .v { color: var(--next-ink); }
+
+/* מסכי טקסט: שוליים רחבים, כדי שהציור ייראה משני הצדדים */
+.v2 .halacha:not(.len-l):not(.len-xl):not(.mishna), .v2 .card.learn { margin-inline: 190px; }
+.v2 .grid > .card.learn:not(:only-child) { margin-inline: 0; }
+.v2 .screen:has(> .halacha), .v2 .screen:has(.card.learn) { padding-top: 14px; }
+.v2 .screen-title { font-size: 64px; }
+
+/* ---------- הנץ: בלי כרטיס, הספירה על הזריחה עצמה ---------- */
+.v2 #stage[data-screen="netz"] #bg::after { background: rgba(4, 7, 24, calc(.66 - .58 * var(--dawn, 0))); }
+.v2 #stage.has-scene .card.netz { background: none; box-shadow: none; justify-content: flex-start; padding-top: 46px; gap: 4px; }
+.v2 .card.netz::before { background: radial-gradient(ellipse 50% 46% at 50% 42%, rgba(8, 8, 32, .62), rgba(8, 8, 32, .34) 55%, transparent 100%); inset: -40px 0; }
+.v2 .card.netz::after { display: none; }
+.v2 .netz .lbl { font: 900 78px/1.1 var(--display); color: var(--gold-2); text-shadow: 0 3px 16px rgba(0,0,0,.75); }
+.v2 .netz .count { font-size: 380px; color: #fff6df; letter-spacing: 4px; text-shadow: 0 6px 34px rgba(0,0,0,.65); }
+.v2 .netz .sub { font-size: 74px; color: #fff6df; text-shadow: 0 3px 16px rgba(0,0,0,.8); }
+.v2 .netz .sub b { color: var(--gold-2); }

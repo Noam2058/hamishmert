@@ -752,7 +752,9 @@ export function sceneForSlide({ screen, index = 0, holiday, theme = 'classic', d
   const choice = display.scene || 'auto';
   if (choice === 'none') return null;
   const holidayOn = display.holidayDesign !== false;
-  const set = holidayOn && HOLIDAY_SETS[holiday];
+  let set = holidayOn && HOLIDAY_SETS[holiday];
+  // גרסה 2: בחג שכבר יש לו רקעים מצוירים – משתמשים רק בהם, בלי לערבב סגנונות
+  if (set && display.painted && set.some((x) => PAINTED.has(x))) set = set.filter((x) => PAINTED.has(x));
   if (screen === 'memorials') return holiday === 'tisha-bav' ? 'ruins' : 'yahrzeit'; // אזכרות – תמיד מאופק
   if (set) return screen === 'greeting' || screen === 'combined' ? set[0] : set[index % set.length];
   if (holidayOn && LIGHT_SETS[holiday] && ['greeting', 'combined', 'shabbat'].includes(screen)) return LIGHT_SETS[holiday];
@@ -779,8 +781,26 @@ async function diskPut(k, blob) {
   if (!SCENE_VER || !self.caches || !blob) return;
   try { const c = await caches.open('shulboard-scenes'); for (const req of await c.keys()) if (!req.url.endsWith(`v=${SCENE_VER}`)) c.delete(req); await c.put(diskKey(k), new Response(blob, { headers: { 'content-type': 'image/jpeg' } })); } catch { /* */ }
 }
+// ---------- רקעים מצוירים (גרסה 2) ----------
+// קובץ תמונה לכל סצנה. אם הקובץ לא נטען (אין רשת ואין מטמון) – חוזרים לציור בקוד.
+export const PAINTED = new Set(['jerusalem', 'heichal', 'sunpath', 'sunrise', 'shabbatEve', 'kotel', 'library', 'stainedGlass', 'yahrzeit', 'moonNight', 'almond', 'shushan', 'seaSplit']);
+const paintedOk = new Map();
+function paintedScene(scene) {
+  if (paintedOk.has(scene)) return paintedOk.get(scene);
+  const url = `img/scenes/${scene}.webp`;
+  const p = new Promise((resolve) => {
+    const im = new Image();
+    const t = setTimeout(() => resolve(null), 8000);
+    im.onload = () => { clearTimeout(t); resolve(url); };
+    im.onerror = () => { clearTimeout(t); resolve(null); };
+    im.src = url;
+  }).then((u) => { if (!u) paintedOk.delete(scene); return u; }); // כישלון לא נשמר – ננסה שוב בסבב הבא
+  paintedOk.set(scene, p);
+  return p;
+}
 export function renderScene(scene, theme = 'classic', opts = {}) {
   if (!scene || !SCENE_DEFS[scene]) return Promise.resolve(null);
+  if (opts.painted && PAINTED.has(scene)) return paintedScene(scene).then((u) => u || renderScene(scene, theme, { ...opts, painted: false }));
   const k = key(scene, theme, opts);
   if (cache.has(k)) { const v = cache.get(k); cache.delete(k); cache.set(k, v); return Promise.resolve(v); }
   if (pending.has(k)) return pending.get(k);

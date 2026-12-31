@@ -4,7 +4,7 @@ import { prayersForDay, weeklyPrayers, lessonsForDay } from './prayers.js';
 import { SCREENS, LIVE_SCREENS, tickerItems, nextPrayer } from './screens.js';
 import { load, subscribe } from './store.js';
 import { BUILD } from './build.js';
-import { sceneForSlide, renderScene, holidayHasDesign, sceneDiag, setSceneVersion } from './scenes.js';
+import { sceneForSlide, renderScene, holidayHasDesign, SCENE_TINT, sceneDiag, setSceneVersion } from './scenes.js';
 import { prefetchHalachot, DEFAULT_START } from './halacha-sa.js';
 import { prefetchMishna } from './mishna.js';
 
@@ -129,6 +129,7 @@ let LITE = false;
 const isV2 = () => (params.get('design') || DATA?.display?.design || 'v2') !== 'v1';
 function applyPerf() {
   document.documentElement.classList.toggle('v2', isV2());
+  { const l = params.get('look'); if (l && isV2()) document.documentElement.dataset.look = l; }
   const pref = params.has('lite') ? 'lite' : params.has('full') ? 'full' : (DATA?.display?.performance || 'auto');
   const weak = /Android/i.test(navigator.userAgent) && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2);
   const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820; // טלפון/טאבלט קטן – חסכוני, כדי שלא יקרוס
@@ -249,6 +250,7 @@ function setBg(url) {
   const host = $('#bg');
   const cur = host.querySelector('.layer.on');
   $('#stage').classList.toggle('has-scene', !!url);
+  $('#stage').style.setProperty('--tint', SCENE_TINT[/scenes\/(\w+)\.webp/.exec(url || '')?.[1]] || '222 50% 14%');
   if ((cur?.dataset.url || '') === (url || '')) return;
   // גרסה 2: כשהרקע מתחלף, הציור נראה נקי לרגע לפני שהכרטיסים עולים
   host.querySelectorAll('.layer:not(.on)').forEach((l) => l.remove());

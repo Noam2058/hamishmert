@@ -1,6 +1,6 @@
 // בדיקת גרסה 2 מול main: כל מסך בכל סוגי הימים, חריגות טקסט, גודל אותיות, והשוואת כל השעות לשנה שלמה.
 // MAIN_DIR = עותק של main, NEW_DIR = הבראנץ׳. הנתונים האמיתיים נקראים פעם אחת מ-Supabase (קריאה בלבד) ומוזרקים למצב demo.
-import { chromium } from 'playwright';
+import * as pw from 'playwright';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -32,7 +32,7 @@ const dates = process.env.DATES ? Object.fromEntries(process.env.DATES.split(','
 
 const FONTS = process.env.FONTS; // תיקיית גופנים מקומית (כשאין גישה ל-Google Fonts)
 const lorem = 'הַמַּפְקִיד אֵצֶל חֲבֵרוֹ בְּהֵמָה אוֹ כֵלִים, וְנִגְנְבוּ אוֹ שֶׁאָבְדוּ, שִׁלֵּם וְלֹא רָצָה לִשָּׁבַע, שֶׁהֲרֵי אָמְרוּ שׁוֹמֵר חִנָּם נִשְׁבָּע וְיוֹצֵא. ';
-const browser = await chromium.launch();
+const browser = await pw[process.env.ENGINE || 'chromium'].launch();
 async function context(kind) {
   const c = await browser.newContext({ viewport: { width: 1920, height: 1080 }, timezoneId: 'Asia/Jerusalem', serviceWorkers: 'block' });
   if (FONTS) {
@@ -53,6 +53,12 @@ const inspect = () => {
   scr.querySelectorAll('.row').forEach((r) => { const v = r.querySelector('.v'); if (v && v.offsetHeight > parseFloat(getComputedStyle(v).fontSize) * 1.5) issues.push(`שעה נשברת ${nm(r)}`); const k = r.querySelector('.k'); if (k && v) { const a = box(k), b = box(v); const tr = document.createRange(); tr.selectNodeContents(k); const tb = tr.getBoundingClientRect(); if (tb.left < b.r - 1) issues.push(`חופף ${nm(r)}`); } });
   // טקסט שיוצא מהכרטיס שלו
   scr.querySelectorAll('.card').forEach((c) => { const cb = box(c); const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.data.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (!b.height) continue; if (b.left < cb.l + 6 || b.right > cb.r - 6 || b.bottom > cb.b - 6 || b.top < cb.t - 26) { issues.push(`גולש מהכרטיס «${n.data.trim().slice(0, 26)}»`); break; } } });
+  // שורה שנשברת למרות שיש לה מקום (עיגול פיקסלים בספארי)
+  scr.querySelectorAll('.ann .b, .ann .t, .w-title, .w-sub, .w-name, .capsule span, .sb-sub, .ps-date, .ps-name, .ps-haf b, .ps-chips span, .time, .count, .sub, .lbl, .sg-t, .sg-n, .sg-k, .sg-ribbon, .sg-notes span, .mo-day, .mo-ch, .mo-rc, .mo-note, .when, .lt, .lr, .who, .by, .omer .t, .omer .s').forEach((e) => {
+    const h = e.offsetHeight, ws = e.style.whiteSpace, w = e.style.width; e.style.whiteSpace = 'pre'; e.style.width = 'max-content'; const h1 = e.offsetHeight, w1 = e.offsetWidth; e.style.whiteSpace = ws; e.style.width = w;
+    const c = getComputedStyle(e.parentElement), room = Math.min(e.parentElement.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), parseFloat(getComputedStyle(e).maxWidth) || 9999);
+    if (h > h1 + 12 && w1 <= room && !/\n\s/.test(e.textContent)) issues.push(`נשבר בלי צורך ${nm(e)}`);
+  });
   for (const id of ['shul', 'parsha', 'event', 'heb', 'day']) { const e = document.getElementById(id); if (e && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible') issues.push(`כותרת נחתכת ${id}`); }
   const hb = (id) => { const e = document.getElementById(id); const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
   for (const id of ['parsha', 'event', 'heb', 'day']) if (document.getElementById(id).textContent) { const a = hb(id); for (const o of ['shul', 'clock']) { const b = hb(o); if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) issues.push(`כותרת חופפת ${id}/${o}`); } }

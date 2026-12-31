@@ -12,8 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm i playwright@1.47.2 && npx playwright install --with-deps chromium
-      - if: ${{ !startsWith(inputs.shots, 'v2') }}
+      - run: npm i playwright@${{ startsWith(inputs.shots, 'safari') && '1.55.0' || '1.47.2' }} && npx playwright install --with-deps ${{ startsWith(inputs.shots, 'safari') && 'webkit' || 'chromium' }}
+      - if: ${{ !startsWith(inputs.shots, 'v2') && !startsWith(inputs.shots, 'safari') }}
         run: node tests/shot.mjs
         env:
           SHOTS: ${{ inputs.shots }}
@@ -28,11 +28,26 @@ jobs:
           MAIN_DIR: ../main
           JOBS: 5
           SAVE: '-greeting-|^(weekday|friday|fridaynight|shabbat|netz|shma|omer|mevarchim)-|^(purim|pesach|cholhamoed|yomkippur|tishabav|sukkot|chanukaday)-(combined|zmanim|holidays)'
+      # shots = "safari" (או "safari:weekday,purim"): אותם מסכים במנוע של ספארי
+      - if: ${{ startsWith(inputs.shots, 'safari') }}
+        run: |
+          git clone -q --depth 1 -b main "https://github.com/${{ github.repository }}" ../main
+          D="${SHOTS#safari}"; D="${D#:}"; [ -n "$D" ] && export DATES="$D"
+          node tests/v2.mjs
+        env:
+          SHOTS: ${{ inputs.shots }}
+          MAIN_DIR: ../main
+          ENGINE: webkit
+          NOYEAR: 1
+          JOBS: 4
+          SAVE: '-new$'
       - name: push results to test-results branch
         if: always()
+        env:
+          B: ${{ startsWith(inputs.shots, 'safari') && 'test-results-safari' || 'test-results' }}
         run: |
           cd out
-          git init -q && git checkout -q -b test-results
+          git init -q && git checkout -q -b "$B"
           git config user.email "actions@github.com" && git config user.name "actions"
           git add -A && git commit -qm "shot"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" test-results

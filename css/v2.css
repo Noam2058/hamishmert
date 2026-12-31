@@ -156,3 +156,5 @@
 /* תווית זהב */
 .v2 .capsule span, .v2 .w-name { background: none; border-radius: 0; box-shadow: none; border: 0 solid transparent; border-image: url("../img/orn/plate.webp") 0 86 fill / 0 48px stretch; filter: drop-shadow(0 5px 8px rgba(0,0,0,.35)); color: #1b1408; padding-inline: 58px; text-shadow: 0 1px 0 rgba(255, 240, 200, .5); }
 .v2 .ps-chips span { color: #1b1408; background: linear-gradient(180deg, #f3dc9a, #d3a94e); text-shadow: none; }
+/* הטקסט מקבל את כל רוחב הכרטיס: בספארי תיבה ברוחב השורה הארוכה שוברת אותה בגלל עיגול פיקסלים */
+.v2 .ann .b { width: 100%; }

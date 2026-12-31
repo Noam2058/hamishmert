@@ -68,7 +68,7 @@
 /* ---------- חנוכה ---------- */
 .v2 .greet-ch { grid-template-columns: 660px 1fr; gap: 10px; margin-left: 236px; margin-right: 176px; }
 .v2 .greet-ch .ch-art { display: grid; place-items: center; }
-.v2 .greet-ch .sg-chanukiah { width: 760px; max-width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 26px rgba(0,0,0,.55)); }
+.v2 .greet-ch .sg-chanukiah { width: 700px; max-width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 26px rgba(0,0,0,.55)); }
 .v2.lite .greet-ch .sg-chanukiah { filter: none; }
 .v2 .greet-ch .words { padding-inline: 0; background: none; }
 .v2 .greet-ch .words > * { white-space: nowrap; }
@@ -184,28 +184,29 @@
 .sgp-t { font: 900 164px/1 var(--display); background: linear-gradient(180deg, #fff6d8 8%, #f3d68c 48%, #cf9f45 88%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 5px 3px rgba(0,0,0,.55)) drop-shadow(0 0 34px rgba(0,0,0,.5)); }
 .v2 .sgp .flourish { width: 520px; height: 50px; margin-block: 8px 4px; }
 .sgp-p { font: 900 74px/1.15 var(--display); color: #fdf3dc; text-shadow: 0 4px 16px rgba(0,0,0,.75); }
-.sgp-p small { display: block; font: 700 40px/1.3 var(--display); color: #f3d68c; }
+.sgp-c { font: 700 40px/1.3 var(--display); color: #f3d68c; text-shadow: 0 3px 12px rgba(0,0,0,.75); }
 .sgp-times { display: flex; align-items: center; gap: 44px; margin-top: 14px; text-shadow: 0 4px 16px rgba(0,0,0,.8); }
 .sgp-times div { display: flex; align-items: baseline; gap: 20px; }
 .sgp-times span { font: 700 42px var(--display); color: #f3d68c; }
 .sgp-times b { font: 900 86px/1 var(--display); color: #fffaf0; font-variant-numeric: tabular-nums; direction: ltr; }
 .sgp-times i { width: 13px; height: 13px; background: #e2bd65; transform: rotate(45deg); }
 .sgp-n { display: none; }
-.sgp-table { padding-top: 0; } .sgp-gate { padding-top: 6px; }
+/* שולחן שבת: מסגרת זהב דקה ורקע שקוף סביב המלל */
+.sgp-table { position: relative; z-index: 0; flex: none; align-self: center; width: 1190px; margin-top: 2px; padding: 20px 40px 14px; border-radius: 26px;
+  background: url("../img/orn/corner-l.webp") 12px 12px / 104px no-repeat, url("../img/orn/corner-r.webp") calc(100% - 12px) 12px / 104px no-repeat, hsl(var(--tint) / .42);
+  box-shadow: inset 0 0 0 2px rgba(233, 201, 124, .8), inset 0 0 0 9px hsl(var(--tint) / .25), inset 0 0 0 10px rgba(233, 201, 124, .32), 0 18px 44px rgba(0,0,0,.28); }
+.sgp-table .sgp-t { font-size: 146px; } .v2 .sgp-table .flourish { height: 42px; margin-block: 4px 0; } .sgp-table .sgp-times { margin-top: 6px; }
+/* שבת חנוכה: החנוכייה לגובה המסגרת, והמלל לצידה */
+.sgp-chan { flex-direction: row; justify-content: center; gap: 30px; padding: 18px 26px 12px; background: hsl(var(--tint) / .42); }
+.sgp-chan > div { flex: none; display: flex; flex-direction: column; align-items: center; }
+.sgp-chan .sg-chanukiah { width: 384px; height: auto; flex: none; overflow: visible; filter: drop-shadow(0 10px 14px rgba(0,0,0,.5)); }
+.sgp-chan .sgp-t { font-size: 78px; line-height: 1.1; } .v2 .sgp-chan .flourish { width: 420px; height: 36px; }
+.sgp-chan .sgp-p { font-size: 66px; } .sgp-chan .sgp-c { max-width: 660px; white-space: normal; text-wrap: balance; } .sgp-chan .sgp-c span { white-space: nowrap; } .sgp-chan .sgp-times b { font-size: 78px; }
+.sgp-chan .sgp-times:has(i) { gap: 22px; } .sgp-chan .sgp-times:has(i) div { gap: 12px; } .sgp-chan .sgp-times:has(i) span { font-size: 32px; } .sgp-chan .sgp-times:has(i) b { font-size: 60px; }
+.sgp-gate { padding-top: 6px; }
 /* פרוכת: יותר מקום, והכתב כמו רקמת זהב */
 .sgp-ark { justify-content: center; gap: 12px; padding-bottom: 60px; }
 .sgp-ark .sgp-t { font-size: 178px; background: repeating-linear-gradient(115deg, rgba(120,70,10,.28) 0 2px, transparent 2px 6px), linear-gradient(180deg, #fff3cd, #eec978 50%, #c08d35); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 0 #6d4a14) drop-shadow(0 7px 7px rgba(0,0,0,.6)); }
 .sgp-ark .sgp-p { font-size: 88px; }
 .sgp-ark .sgp-times { margin-top: 26px; }
 .sgp-ark .sgp-n { display: block; margin-top: 22px; font: 700 42px var(--display); color: #e9c97c; text-shadow: 0 3px 10px rgba(0,0,0,.7); }
-/* מסגרת קלה סביב המלל */
-.sgp[class*="fr-"] { position: relative; flex: none; align-self: center; width: 1190px; margin-top: 2px; padding: 20px 40px 14px; z-index: 0; }
-.sgp[class*="fr-"] .sgp-t { font-size: 146px; } .v2 .sgp[class*="fr-"] .flourish { height: 42px; margin-block: 4px 0; }
-.sgp[class*="fr-"] .sgp-times { margin-top: 6px; }
-.sgp[class*="fr-"]::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-/* א: קו זהב דק עם פינות ורקע שקוף */
-.sgp.fr-line::before { border-radius: 26px; background: url("../img/orn/corner-l.webp") 12px 12px / 104px no-repeat, url("../img/orn/corner-r.webp") calc(100% - 12px) 12px / 104px no-repeat, hsl(var(--tint) / .42);
-  box-shadow: inset 0 0 0 2px rgba(233, 201, 124, .8), inset 0 0 0 9px hsl(var(--tint) / .25), inset 0 0 0 10px rgba(233, 201, 124, .32), 0 18px 44px rgba(0,0,0,.28); }
-/* ב: רק פינות – המסגרת נרמזת, הציור נשאר פתוח */
-.sgp.fr-corners::before, .sgp.fr-corners::after { content: ""; position: absolute; left: 0; right: 0; height: 128px; z-index: -1; pointer-events: none; background: url("../img/orn/corner-l.webp") left top / 128px no-repeat, url("../img/orn/corner-r.webp") right top / 128px no-repeat; }
-.sgp.fr-corners::before { top: 0; bottom: auto; } .sgp.fr-corners::after { bottom: 0; transform: scaleY(-1); }

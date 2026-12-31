@@ -910,7 +910,7 @@ function renderDisplay() {
       <div class="form-grid">
       <label class="fld"><span>ערכת צבעים</span>${sel('theme', THEMES, d.theme)}<small class="muted"><a href="themes-preview.html${esc(location.search)}" target="_blank" rel="noopener">לראות את כל הערכות ↗</a> · <a href="holidays-preview.html${esc(location.search)}" target="_blank" rel="noopener">הלוח בחגים ↗</a></small></label>
       <label class="fld"><span>רקעים</span>${sel('scene', SCENE_CHOICES, d.scene || 'auto')}</label>
-      <label class="fld"><span>מסך הכניסה בשבת</span>${sel('shabbatGreet', [['v2', 'שער בורדו עם פמוטי זהב'], ['v3', 'קשת אבן ירושלמית'], ['classic', 'העיצוב הקודם (נרות וגביע)']], d.shabbatGreet || 'v2')}</label>
+      <label class="fld"><span>מסך הכניסה בשבת</span>${sel('shabbatGreet', [['v2', 'שולחן שבת (ברירת מחדל)'], ['gate', 'שער אבן אל הגליל'], ['ark', 'פרוכת רקומה'], ['arch', 'שער בורדו עם פמוטי זהב'], ['v3', 'קשת אבן ירושלמית'], ['classic', 'העיצוב הקודם (נרות וגביע)']], d.shabbatGreet || 'v2')}</label>
       <label class="fld check"><input data-d="holidayDesign" type="checkbox" ${d.holidayDesign !== false ? 'checked' : ''}><span>עיצוב מיוחד בחגים</span></label>
       <label class="fld check"><input data-d="shabbatChanuka" type="checkbox" ${d.shabbatChanuka !== false ? 'checked' : ''}><span>מסך כניסה משולב בשבת חנוכה (שבת + חנוכייה)</span></label>
       <label class="fld full"><span>תמונת רקע משלך (כתובת, לא חובה)</span><input data-d="bgImage" value="${esc(d.bgImage)}" placeholder="https://…" dir="ltr"></label>

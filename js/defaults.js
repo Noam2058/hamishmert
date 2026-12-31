@@ -57,7 +57,7 @@ export function demoData() {
       bgImage: '',
       scene: 'auto',
       holidayDesign: true,
-      shabbatGreet: 'v2', // מסך הכניסה בשבת: v2 שער בורדו · v3 אבן ירושלמית · classic העיצוב הקודם
+      shabbatGreet: 'v2', // מסך הכניסה בשבת: v2 שולחן שבת (בעיצוב הקודם – שער בורדו) · gate שער לגליל · ark פרוכת · arch שער בורדו · v3 אבן ירושלמית · classic העיצוב הקודם
       performance: 'auto',
       defaultSeconds: 14,
       screens: [

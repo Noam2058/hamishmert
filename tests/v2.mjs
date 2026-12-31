@@ -111,9 +111,11 @@ if (!process.env.NOYEAR) {
     }, ['greeting', 'combined', 'prayers', 'zmanim', 'shabbat', 'holidays', 'molad', 'netz', 'omer', 'learning', 'lessons']);
   }
   // הבדל מכוון אחד: ברכת שבת (במקום "ברוכים הבאים") בשבתות בין המצרים
-  const meant = (o, n) => / greeting:/.test(o) && /ברוכים ?הבאים/.test(o) && /שבת ?שלום ?ומבורך/.test(n);
+  const hm = (x) => (x.slice(17).match(/\d\d:\d\d/g) || []).join();
+  // מסך כניסת השבת עוצב מחדש: מותר שהמלל ישתנה, אסור ששעה תשתנה
+  const meant = (o, n) => (/ greeting:/.test(o) && /שבת ?שלום/.test(o) && /שבת ?שלום/.test(n) && hm(o) === hm(n)) || (/ greeting:/.test(o) && /ברוכים ?הבאים/.test(o) && /שבת ?שלום ?ומבורך/.test(n));
   const diff = all.old.filter((x, i) => x !== all.new[i] && !meant(x, all.new[i]));
-  log(`ברכות שבת מתוקנות בבין המצרים: ${all.old.filter((x, i) => x !== all.new[i] && meant(x, all.new[i])).map((x) => x.slice(0, 13)).join(', ')}`);
+  log(`ברכות שבת שעוצבו מחדש (השעות בהן זהות): ${all.old.filter((x, i) => x !== all.new[i] && meant(x, all.new[i])).length}`);
   log(`השוואת שנה: ${all.old.length} מסכים, ${all.old.join(' ').match(/\d\d:\d\d/g).length} שעות, הבדלים: ${diff.length}`); diff.slice(0, 10).forEach((x) => log(`  ${x.slice(0, 200)}`));
 }
 writeFileSync(join(OUT, 'log.txt'), report.join('\n')); await browser.close(); process.exit(0);

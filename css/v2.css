@@ -124,3 +124,4 @@
   box-shadow: 0 22px 50px rgba(0,0,0,.45), inset 0 0 0 2px color-mix(in srgb, var(--gold) 85%, transparent), inset 0 0 0 9px hsl(var(--tint) / .35), inset 0 0 0 10px color-mix(in srgb, var(--gold) 40%, transparent); }
 .v2 .card:not(.mem)::before { opacity: .95; }
 .v2 .card.hol .pillw.now { color: #1d1a10; }
+.v2 #stage.has-scene :is(.mem-card, .bday-card):not(.is-today) .when { color: #ffe7a6; background: rgba(255, 231, 166, .14); }

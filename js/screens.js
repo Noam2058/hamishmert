@@ -357,6 +357,22 @@ function shabbatGreetV2(ctx, gr, v = 'v2') {
     </div>
   </div>`;
 }
+/** מסך כניסת שבת מצויר: הכתב ישר על הציור (table – שולחן שבת, gate – שער לגליל, ark – פרוכת) */
+function shabbatPainted(ctx, gr, v) {
+  const { day, s } = ctx, sh = day.shabbat;
+  const now = day.dow === 6 || (day.dow === 5 && (day.afterSunset || (sh.candles && (ctx.now || new Date()) >= sh.candles)));
+  const times = [];
+  if (sh.candles && !now) times.push(['הדלקת נרות', fmtTime(sh.candles, s.tz, 'floor')]);
+  if (sh.havdalah) times.push(['צאת השבת', fmtTime(sh.havdalah, s.tz, 'ceil')]);
+  const chips = [...(sh.specialShabbat || []), ...(sh.mevarchim || [])];
+  return `<div class="sgp sgp-${v}">
+    <div class="sgp-t">${esc(gr.title)}</div>
+    ${flourish}
+    <div class="sgp-p">${esc(gr.sub || '')}${chips.length ? `<small>${chips.map(esc).join(' · ')}</small>` : ''}</div>
+    <div class="sgp-times">${times.map(([k, val]) => `<div><span>${k}</span><b>${val}</b></div>`).join('<i></i>')}</div>
+    ${s.name ? `<div class="sgp-n">${esc(s.name)}</div>` : ''}
+  </div>`;
+}
 const GREET_V = (() => { try { return new URLSearchParams(location.search).get('greet'); } catch { return null; } })();
 
 export const SCREENS = {
@@ -366,6 +382,7 @@ export const SCREENS = {
     let img = '';
     // ספר התורה במסך הכניסה – תמונה אמיתית (img/torah.webp); בחגים – האיורים המצוירים
     if (gr.kind === 'torah') return welcomeHtml(ctx, gr);
+    if (gr.kind === 'shabbat' && v2On() && ['table', 'gate', 'ark'].includes(GREET_V)) return shabbatPainted(ctx, gr, GREET_V);
     { const gv = GREET_V || ctx.display.shabbatGreet || 'v2'; if ((gr.kind === 'shabbat' || gr.kind === 'shabbat-chanuka') && /^v[2-5]$/.test(gv || '')) return shabbatGreetV2(ctx, gr, gv); } // ימים רגילים: מסך כניסה בלי איור – מסגרת מעוטרת ומידע להיום
     if (v2On()) return holidayGreetV2(ctx, gr);
     try { img = greetingArt(gr.kind, { lit: gr.lit }); } catch { /* */ }

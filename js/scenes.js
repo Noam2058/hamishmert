@@ -703,6 +703,9 @@ export const SCENE_DEFS = {
   moonNight: [moonNight, 'ראש חודש – מולד הירח', 'holiday'],
   selichot: [selichot, 'אלול – ירושלים בלילה', 'holiday'],
   taanit: [kotel, 'תענית – קיר אבן בין ערביים', 'holiday'], // גיבוי בקוד אם הציור לא נטען: הכותל
+  shabbatTable: [shabbatEve, 'שבת – שולחן ערוך', 'holiday'],
+  shabbatGate: [shabbatEve, 'שבת – שער אל הגליל', 'holiday'],
+  shabbatArk: [shabbatEve, 'שבת – פרוכת', 'holiday'],
   vineyard: [safed, 'ט"ו באב – כרמים לאור ירח', 'holiday'],
 };
 
@@ -798,13 +801,13 @@ async function diskPut(k, blob) {
 // ---------- רקעים מצוירים (גרסה 2) ----------
 // קובץ תמונה לכל סצנה. אם הקובץ לא נטען (אין רשת ואין מטמון) – חוזרים לציור בקוד.
 export const PAINTED = new Set(['jerusalem', 'heichal', 'sunpath', 'sunrise', 'shabbatEve', 'kotel', 'library', 'stainedGlass', 'yahrzeit', 'moonNight', 'almond', 'shushan', 'seaSplit',
-  'papercut', 'wheatField', 'festive', 'safed', 'pomegranates', 'shofarDawn', 'gates', 'candlesRow', 'sukkah', 'sukkahNight', 'torahFlags', 'chanukaWindow', 'oilJugs', 'kalaniot', 'bonfire', 'sinai', 'israelFlags', 'ruins', 'selichot', 'taanit', 'vineyard']);
+  'papercut', 'wheatField', 'festive', 'safed', 'pomegranates', 'shofarDawn', 'gates', 'candlesRow', 'sukkah', 'sukkahNight', 'torahFlags', 'chanukaWindow', 'oilJugs', 'kalaniot', 'bonfire', 'sinai', 'israelFlags', 'ruins', 'selichot', 'taanit', 'vineyard', 'shabbatTable', 'shabbatGate', 'shabbatArk']);
 // הגוון הכהה של כל ציור (HSL) – ממנו נצבעים הכרטיסים, הפס העליון והפס התחתון, כדי שיתאימו לרקע
 export const SCENE_TINT = {
   jerusalem: '285 38% 16%', heichal: '232 45% 13%', sunpath: '207 50% 17%', sunrise: '268 36% 18%', shabbatEve: '342 48% 14%', kotel: '26 45% 14%', library: '20 45% 12%', stainedGlass: '245 30% 15%',
   yahrzeit: '214 30% 14%', moonNight: '205 55% 13%', papercut: '222 50% 14%', wheatField: '220 45% 19%', festive: '214 55% 14%', safed: '210 55% 14%', pomegranates: '345 60% 13%', shofarDawn: '235 35% 20%',
   gates: '225 35% 20%', candlesRow: '25 18% 16%', sukkah: '130 22% 13%', sukkahNight: '214 55% 13%', torahFlags: '232 45% 13%', chanukaWindow: '220 60% 15%', oilJugs: '224 50% 14%', almond: '212 45% 20%',
-  shushan: '270 45% 17%', seaSplit: '188 60% 13%', kalaniot: '190 45% 15%', bonfire: '18 45% 10%', sinai: '150 28% 14%', israelFlags: '222 65% 18%', ruins: '215 8% 12%', selichot: '195 35% 12%', taanit: '215 24% 14%', vineyard: '262 45% 15%',
+  shushan: '270 45% 17%', seaSplit: '188 60% 13%', kalaniot: '190 45% 15%', bonfire: '18 45% 10%', sinai: '150 28% 14%', israelFlags: '222 65% 18%', ruins: '215 8% 12%', selichot: '195 35% 12%', taanit: '215 24% 14%', vineyard: '262 45% 15%', shabbatTable: '262 42% 13%', shabbatGate: '282 52% 15%', shabbatArk: '346 62% 10%',
 };
 const paintedOk = new Map();
 function paintedScene(scene) {

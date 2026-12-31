@@ -247,6 +247,9 @@ function bgFor(item, index) {
   let scene = params.get('bgscene') || sceneForSlide({ screen: item.type, index, holiday: isV2() && !params.get('holiday') ? sceneHoliday(ctx.day) : holiday, theme: disp.theme, display: { ...disp, painted: isV2() } });
   // שבת חנוכה: מסך הכניסה המשולב – על רקע "ירושלים בכניסת שבת"
   if (!params.get('bgscene') && item.type === 'greeting' && disp.shabbatChanuka !== false && disp.scene !== 'none' && shabbatChanukaLit(ctx.day, ctx.now || nowDate())) scene = 'shabbatEve';
+  // מסך כניסת שבת מצויר – לכל עיצוב הציור שלו
+  const sgp = /class="sgp sgp-(\w+)/.exec(item.html || '')?.[1];
+  if (sgp && disp.scene !== 'none') scene = { table: 'shabbatTable', gate: 'shabbatGate', ark: 'shabbatArk' }[sgp];
   const day = ctx.day;
   const lit = (day.afterSunset ? chanukaDay(day.next.hd) : chanukaDay(day.hd)) || 8;
   return renderScene(scene, disp.theme, { painted: isV2(), ...(scene === 'chanukaWindow' ? { lit } : {}) });

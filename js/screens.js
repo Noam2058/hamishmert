@@ -201,7 +201,7 @@ function welcomeHtml(ctx, gr) {
     <div class="w-frame">
       <span class="w-c tl"></span><span class="w-c tr"></span><span class="w-c bl"></span><span class="w-c br"></span>
       <div class="w-crest">${flourish}</div>
-      <div class="w-title${String(gr.title).length > 13 ? ' long' : ''}">${esc(gr.title)}</div>
+      <div class="w-title${gr.kind === 'simchat-torah' ? ' long' : ''}">${esc(gr.title)}</div>
       <div class="w-sub">${esc(gr.sub || '')}</div>
       ${s.name ? `<div class="w-name">${esc(s.name)}</div>` : ''}
     </div>

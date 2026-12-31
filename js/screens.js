@@ -145,9 +145,10 @@ const SCROLL_SVG = `<svg class="ps-art" viewBox="0 0 320 120" aria-hidden="true"
 function greetingFor(ctx) {
   const { day, display } = ctx;
   // בלילה (אחרי צאת הכוכבים) – לפי היום העברי הבא
-  const hd = day.night ? day.next.hd : day.hd;
-  const descs = (day.night ? day.holidaysTomorrow : day.holidays).map((e) => e.getDesc()).join('|');
-  const tags = day.night ? day.nightTags : day.tags;
+  const eve = day.night || day.eveDesign; // ליל פורים – כבר מהשקיעה
+  const hd = eve ? day.next.hd : day.hd;
+  const descs = (eve ? day.holidaysTomorrow : day.holidays).map((e) => e.getDesc()).join('|');
+  const tags = eve ? day.nightTags : day.tags;
   const m = hd.getMonth(), d = hd.getDate();
   const sh = day.shabbat;
   const parsha = sh.parshaIsChag ? sh.parsha : `פרשת ${sh.parsha}`;
@@ -405,7 +406,7 @@ export const SCREENS = {
   combined(ctx) {
     const { day, s, prayersToday, lessonsToday } = ctx;
     const nowMin = minutesOf(ctx.now, s.tz);
-    const tag = day.night ? '' : dayLabelForSchedule(day);
+    const tag = day.night || day.eveDesign ? '' : dayLabelForSchedule(day);
     const keys = (s.zmanimShown || []).slice(0, 9);
     const extra = [];
     if (day.fast.length) extra.push(...day.fast.map((f) => ({ t: f.label, v: fmtTime(f.time, s.tz, f.label === 'סוף הצום' ? 'ceil' : 'floor') })));

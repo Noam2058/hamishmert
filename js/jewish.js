@@ -481,6 +481,9 @@ export function computeDay(now, s) {
   const holyNow = (base.dow === 6 || base.tags.includes('yomtov')) && !tomorrowHoly && base.shabbat.havdalah && now < base.shabbat.havdalah;
   const night = !!(tz8 && now >= tz8 && !holyNow);
   if (night) return { ...base, now, afterSunset, evening, night, season: base.next.season, holiday: base.next.holiday, nightTags: base.next.tags };
+  // ליל פורים: קריאת המגילה מתחילה לפעמים לפני צאת הכוכבים, ולכן העיצוב והברכה של פורים מתחילים כבר בשקיעה.
+  // רק התצוגה – הזמנים וסוף הצום לא משתנים. במוצאי שבת מחכים להבדלה כרגיל
+  if (afterSunset && base.next.holiday === 'purim' && base.dow !== 6) return { ...base, now, afterSunset, evening, night, eveDesign: true, season: base.next.season, holiday: 'purim', nightTags: base.next.tags };
   return { ...base, now, afterSunset, evening, night };
 }
 

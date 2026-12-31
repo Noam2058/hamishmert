@@ -102,10 +102,12 @@ function zmanimRows(ctx, keys, compact) {
   const { day, s } = ctx;
   const nowMin = minutesOf(ctx.now, s.tz);
   const zm = shownZmanim(ctx);
+  // הזמן הבא היום – מודגש
+  const nextKey = day.night ? null : (s.zmanimShown || []).filter((k) => zm[k] && zm[k] >= ctx.now).sort((a, b) => zm[a] - zm[b])[0];
   return `<div class="rows${compact ? ' compact' : ''}">${keys.map((k) => {
     const t = zm[k];
     const past = !day.night && t && minutesOf(t, s.tz) < nowMin && !(k === 'chatzotNight');
-    return `<div class="row ${past ? 'past' : ''}"><div class="k">${esc(ZMAN_LABEL[k])}</div><div class="v">${secSmall(fmtTime(t, s.tz, zmanRound(k, s)))}</div></div>`;
+    return `<div class="row ${past ? 'past' : ''}${k === nextKey ? ' znext' : ''}"><div class="k">${esc(ZMAN_LABEL[k])}</div><div class="v">${secSmall(fmtTime(t, s.tz, zmanRound(k, s)))}</div></div>`;
   }).join('')}</div>`;
 }
 
@@ -163,7 +165,9 @@ function greetingFor(ctx) {
   { const lit = display.shabbatChanuka !== false ? shabbatChanukaLit(day, ctx.now || new Date()) : 0;
     if (lit) { const rc = tags.includes('rosh-chodesh') ? ((day.night ? day.next.events : day.events).find((e) => /ראש חודש/.test(e)) || 'ראש חודש') : '';
       return { kind: 'shabbat-chanuka', lit, title: 'שבת שלום וחנוכה שמח', sub: parsha, candle: `נר ${NIGHTS_HE[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}${rc ? ` · ${rc}` : ''}` }; } }
-  switch (day.season) {
+  // גרסה 2: בשבתות בין המצרים (וביום שישי) – ברכת שבת רגילה
+  const season = v2On(display) && day.season === 'three-weeks' && (tags.includes('shabbat') || (!day.night && day.dow === 5)) ? 'shabbat' : day.season;
+  switch (season) {
     case 'chanuka': {
       // הנר הראשון מודלק בערב כ"ד כסלו; טבת באותה שנה עברית כמו כסלו
       const n = day.hd.deltaDays(new HDate(24, 'Kislev', day.hd.getFullYear()));
@@ -199,13 +203,23 @@ function welcomeHtml(ctx, gr) {
     <div class="w-frame">
       <span class="w-c tl"></span><span class="w-c tr"></span><span class="w-c bl"></span><span class="w-c br"></span>
       <div class="w-crest">${flourish}</div>
-      <div class="w-title">${esc(gr.title)}</div>
+      <div class="w-title${gr.kind === 'simchat-torah' ? ' long' : ''}">${esc(gr.title)}</div>
       <div class="w-sub">${esc(gr.sub || '')}</div>
       ${s.name ? `<div class="w-name">${esc(s.name)}</div>` : ''}
     </div>
   </div>`;
 }
 
+
+/** גרסה 2: ברכות החגים על הציור עצמו. בחנוכה – החנוכייה מצוירת בקוד, עם מספר הנרות של הלילה */
+function holidayGreetV2(ctx, gr) {
+  const { s } = ctx;
+  if (gr.kind === 'chanuka') return `<div class="greet greet-ch"><div class="ch-art">${sgChanukiah(gr.lit)}</div>
+      <div class="words"><div class="gt">${esc(gr.title)}</div>${flourish}<div class="gs">${esc(gr.sub || '')}</div>${gr.extra ? `<div class="gx">${esc(gr.extra)}</div>` : ''}
+      ${s.name ? `<div class="gn">${esc(s.name)}</div>` : ''}</div></div>`;
+  return welcomeHtml(ctx, gr);
+}
+const v2On = () => document.documentElement.classList.contains('v2');
 
 /* ---------- מסך כניסה חגיגי לשבת (גרסה 2 – בתצוגה מקדימה: ?greet=v2) ---------- */
 const GOLD_DEFS = `<defs>
@@ -353,6 +367,7 @@ export const SCREENS = {
     // ספר התורה במסך הכניסה – תמונה אמיתית (img/torah.webp); בחגים – האיורים המצוירים
     if (gr.kind === 'torah') return welcomeHtml(ctx, gr);
     { const gv = GREET_V || ctx.display.shabbatGreet || 'v2'; if ((gr.kind === 'shabbat' || gr.kind === 'shabbat-chanuka') && /^v[2-5]$/.test(gv || '')) return shabbatGreetV2(ctx, gr, gv); } // ימים רגילים: מסך כניסה בלי איור – מסגרת מעוטרת ומידע להיום
+    if (v2On()) return holidayGreetV2(ctx, gr);
     try { img = greetingArt(gr.kind, { lit: gr.lit }); } catch { /* */ }
     return `<div class="greet">
       ${img ? `<img class="art" src="${img}" alt="">` : ''}

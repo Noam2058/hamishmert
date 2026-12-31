@@ -4,7 +4,7 @@ import { prayersForDay, weeklyPrayers, lessonsForDay } from './prayers.js';
 import { SCREENS, LIVE_SCREENS, tickerItems, nextPrayer } from './screens.js';
 import { load, subscribe } from './store.js';
 import { BUILD } from './build.js';
-import { sceneForSlide, renderScene, holidayHasDesign, sceneDiag, setSceneVersion } from './scenes.js';
+import { sceneForSlide, renderScene, holidayHasDesign, sceneHoliday, SCENE_TINT, sceneDiag, setSceneVersion } from './scenes.js';
 import { prefetchHalachot, DEFAULT_START } from './halacha-sa.js';
 import { prefetchMishna } from './mishna.js';
 
@@ -125,7 +125,10 @@ const escapeHtml = (t) => String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp
 
 // מצב חסכוני לסטרימרים חלשים: ?lite / ?full, הגדרה בממשק, או זיהוי אוטומטי (Android עם עד 4 ליבות או 2GB)
 let LITE = false;
+/** עיצוב גרסה 2 (רקעים ועיטורים מצוירים). חזרה לקודם: display.design = 'v1' או ?design=v1 */
+const isV2 = () => (params.get('design') || DATA?.display?.design || 'v2') !== 'v1';
 function applyPerf() {
+  document.documentElement.classList.toggle('v2', isV2());
   const pref = params.has('lite') ? 'lite' : params.has('full') ? 'full' : (DATA?.display?.performance || 'auto');
   const weak = /Android/i.test(navigator.userAgent) && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2);
   const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820; // טלפון/טאבלט קטן – חסכוני, כדי שלא יקרוס
@@ -152,6 +155,9 @@ function tickClock() {
   }
   if (current && LIVE_SCREENS.has(current.type)) {
     ctx.now = now;
+    // הנץ: השמיים מתבהרים ככל שמתקרבים לזריחה (0 = חשוך, 1 = הנץ). מתעדכן פעם בדקה
+    const sr = ctx.day.zmanim.sunrise;
+    if (current.type === 'netz' && sr) { const win = +(DATA.display.netzWindowMin || 60) * 60000; const d = Math.max(0, Math.min(1, 1 - (sr - now) / win)).toFixed(2); const st = $('#stage'); if (st.style.getPropertyValue('--dawn') !== d) st.style.setProperty('--dawn', d); }
     const html = SCREENS[current.type](ctx);
     if (html && current.el) current.el.innerHTML = Array.isArray(html) ? html[0] : html;
   }
@@ -231,18 +237,19 @@ function bgFor(item, index) {
   const holiday = params.get('holiday') || ctx.day.holiday;
   const holidayOn = disp.holidayDesign !== false && holidayHasDesign(holiday);
   if (disp.bgImage && !holidayOn && item.type !== 'memorials' && !params.get('scene')) return Promise.resolve(disp.bgImage.replace(/"/g, ''));
-  let scene = params.get('bgscene') || sceneForSlide({ screen: item.type, index, holiday, theme: disp.theme, display: disp });
+  let scene = params.get('bgscene') || sceneForSlide({ screen: item.type, index, holiday: isV2() && !params.get('holiday') ? sceneHoliday(ctx.day) : holiday, theme: disp.theme, display: { ...disp, painted: isV2() } });
   // שבת חנוכה: מסך הכניסה המשולב – על רקע "ירושלים בכניסת שבת"
   if (!params.get('bgscene') && item.type === 'greeting' && disp.shabbatChanuka !== false && disp.scene !== 'none' && shabbatChanukaLit(ctx.day, ctx.now || nowDate())) scene = 'shabbatEve';
   const day = ctx.day;
   const lit = (day.afterSunset ? chanukaDay(day.next.hd) : chanukaDay(day.hd)) || 8;
-  return renderScene(scene, disp.theme, scene === 'chanukaWindow' ? { lit } : {});
+  return renderScene(scene, disp.theme, { painted: isV2(), ...(scene === 'chanukaWindow' ? { lit } : {}) });
 }
 let bgSeq = 0;
 function setBg(url) {
   const host = $('#bg');
   const cur = host.querySelector('.layer.on');
   $('#stage').classList.toggle('has-scene', !!url);
+  $('#stage').style.setProperty('--tint', SCENE_TINT[/scenes\/(\w+)\.webp/.exec(url || '')?.[1]] || '222 50% 14%');
   if ((cur?.dataset.url || '') === (url || '')) return;
   host.querySelectorAll('.layer:not(.on)').forEach((l) => l.remove());
   if (cur) { cur.classList.remove('on'); cur.classList.add('old'); setTimeout(() => cur.remove(), 1400); }
@@ -282,6 +289,15 @@ function fitText(root) {
     const over = () => rows.offsetTop + rows.offsetHeight > card.clientHeight - Math.max(0, pb - 12) + 1 || card.scrollHeight > card.clientHeight + 1
       || (limitEl && card.getBoundingClientRect().bottom > limitEl.getBoundingClientRect().bottom + 1);
     const shrink = (floor) => { let z = 1, guard = 0; rows.style.removeProperty('--rz'); while (over() && z > floor && guard++ < 30) { z -= 0.03; rows.style.setProperty('--rz', z.toFixed(2)); } return z; };
+    // גרסה 2: מעט שורות – מגדילים עד שהכרטיס מתמלא יפה (קריאות מרחוק)
+    if (isV2() && !over()) {
+      const wrap = () => [...rows.querySelectorAll('.nm, .row .k')].some((n) => n.scrollWidth > n.clientWidth + 1) || rows.scrollWidth > rows.clientWidth + 1;
+      const lines = () => [...rows.children].reduce((a, r) => a + Math.round(r.querySelector('.k').offsetHeight / (parseFloat(getComputedStyle(r.querySelector('.k')).fontSize) * 1.2)), 0);
+      const l0 = lines(); let g = 1;
+      while (g < 1.55) { rows.style.setProperty('--rz', (g + 0.05).toFixed(2)); if (over() || wrap() || lines() > l0) break; g += 0.05; }
+      rows.style.setProperty('--rz', g.toFixed(2));
+      return;
+    }
     const z = shrink(0.6);
     if ((z < 0.8 || over()) && card.offsetWidth >= 760 && rows.children.length >= 6) {
       rows.classList.add('two');
@@ -292,6 +308,9 @@ function fitText(root) {
   root.querySelectorAll('.halacha .x').forEach((x) => {
     const card = x.closest('.card');
     const over = () => { const need = [...card.children].reduce((a, c) => a + c.offsetHeight, 0) + (card.children.length - 1) * parseFloat(getComputedStyle(card).rowGap || 0) + parseFloat(getComputedStyle(card).paddingTop) + parseFloat(getComputedStyle(card).paddingBottom); return need > card.clientHeight + 1 || card.scrollHeight > card.clientHeight + 1; };
+    // גרסה 2: קודם מרחיבים את הכרטיס לכל הרוחב, ורק אם זה לא מספיק מקטינים את הטקסט
+    if (isV2()) x.style.fontSize = ''; // מתחילים מהגודל המלא (מדידה ראשונה קורית לפעמים לפני שהגופן נטען)
+    card.classList.remove('wide'); if (over()) card.classList.add('wide');
     let size = parseFloat(getComputedStyle(x).fontSize), guard = 0;
     while (over() && size > 20 && guard++ < 60) { size -= 1.5; x.style.fontSize = `${size}px`; }
   });
@@ -301,6 +320,7 @@ function show(next) {
   const host = $('#screens');
   const el = document.createElement('div');
   el.className = next.full ? 'screen full' : 'screen';
+  $('#stage').dataset.screen = next.type;
   $('#stage').classList.toggle('fullslide', !!next.full);
   el.innerHTML = next.html;
   host.appendChild(el);

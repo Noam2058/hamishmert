@@ -600,3 +600,11 @@ html[dir="rtl"] .group-title::after { background: linear-gradient(270deg, color-
 .replbox { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .replbox img { width: 120px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line, #ddd); }
 .replbox .btn { cursor: pointer; }
+
+/* ---------- בחירת עיצוב הלוח ---------- */
+.design-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.design-opt { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.design-opt:has(input:checked) { box-shadow: inset 0 0 0 2px var(--accent, #b98a2c); }
+.design-opt input { width: 20px; height: 20px; flex: none; margin: 0; }
+.design-opt b, .design-opt small { display: block; }
+#dpv { max-width: 760px; margin-inline: auto; }

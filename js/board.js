@@ -118,6 +118,13 @@ function renderHeader() {
   if (day.dow === 5 && !lit) extra.push('ערב שבת קודש');
   if (day.erevChag && !lit && !evs.some((e) => /^ערב/.test(e))) extra.push(`ערב ${day.erevChag}`);
   $('#event').textContent = [...evs, ...extra].slice(0, 2).join(' · ');
+  fitHeader();
+}
+/** גרסה 2: שם המועד באותה שורה עם הפרשה; רק אם אין מקום – יורד לשורה שנייה */
+function fitHeader() {
+  const ev = $('#event'), side = ev.parentElement;
+  side.classList.toggle('one', isV2() && !!ev.textContent);
+  if (side.classList.contains('one') && $('#parsha').offsetWidth + ev.offsetWidth > side.clientWidth) side.classList.remove('one');
 }
 const WD = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const nextWeekday = (dow) => WD[(dow + 1) % 7];
@@ -205,7 +212,7 @@ function stageScale() {
 }
 document.fonts?.ready.then(layoutTicker);
 document.fonts?.addEventListener?.('loadingdone', layoutTicker);
-document.fonts?.addEventListener?.('loadingdone', () => { if (current?.el) fitText(current.el); });
+document.fonts?.addEventListener?.('loadingdone', () => { fitHeader(); if (current?.el) fitText(current.el); });
 addEventListener('resize', () => { if (current?.el) setTimeout(() => fitText(current.el), 300); });
 addEventListener('resize', () => { clearTimeout(layoutTicker.t); layoutTicker.t = setTimeout(layoutTicker, 300); });
 

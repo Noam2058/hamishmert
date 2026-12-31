@@ -1,7 +1,7 @@
 /* גרסה 2 – רקעים ועיטורים מצוירים. הכול תחת html.v2, כדי שאפשר יהיה לחזור לעיצוב הקודם בלחיצה */
 
 /* ---------- פס עליון: שם בית הכנסת גדול יותר ---------- */
-.v2 header.band { grid-template-columns: 1fr 700px 1fr; }
+.v2 header.band { grid-template-columns: minmax(0, 1fr) 700px minmax(0, 1fr); }
 .v2 .band .shul { font-size: 46px; font-weight: 900; line-height: 1.1; max-width: 700px; letter-spacing: .3px; }
 .v2 .band .clock { font-size: 94px; line-height: .92; }
 .v2 .band .clockbox { padding-bottom: 12px; }
@@ -174,3 +174,7 @@
 .v2 .molad .card:last-child .body.mo:has(.mo-rc + .mo-rc) { gap: 8px; }
 .v2 .molad .card:last-child .body.mo:has(.mo-rc + .mo-rc) .mo-rc { font-size: 72px; line-height: 1.1; }
 .v2 .molad .card:last-child .body.mo:has(.mo-rc + .mo-rc) .mo-day { font-size: 80px; }
+/* שם המועד ליד הפרשה, באותה שורה */
+.v2 .band .side.left.one { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 0; }
+.v2 .band .side.left.one > * { flex: none; white-space: nowrap; }
+.v2 .band .side.left.one .event::before { content: "·"; margin-inline: 11px; }

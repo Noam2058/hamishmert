@@ -513,8 +513,8 @@ export const SCREENS = {
           <div class="hol-when">${x.today ? `<span class="pillw now">${x.eve ? 'הערב' : 'היום'}</span> ` : ''}${when}</div>${prayerRows(x.rows.slice(i, i + per), x.today ? nowMin : null, x.today && x.rows.findIndex((r) => r.min != null && r.min >= nowMin - 5) >= i, per > 6)}</section>`);
       }
       const n = t.days <= 0 ? '' : t.days === 1 ? 'מחר' : t.days === 2 ? 'בעוד יומיים' : `בעוד ${t.days} ימים`;
-      // עד 3 כרטיסים בשקופית; 4 מתחלקים 2+2
-      const size = cards.length === 4 ? 2 : 3;
+      // עד 3 כרטיסים בשקופית; 4 כרטיסים או רשימות ארוכות – 2 בשקופית, באותיות גדולות יותר
+      const size = cards.length === 4 || t.sections.some((x) => x.rows.length > 6) ? 2 : 3;
       for (let i = 0; i < cards.length; i += size) {
         const c = cards.slice(i, i + size);
         slides.push({ key: `${t.id}-${i}`, html: `${title(`לוח תפילות ${t.label}${n ? ` · ${n}` : ''}`)}<div class="grid hol-grid c${c.length}" style="grid-template-columns:repeat(${c.length},1fr)">${c.join('')}</div>` });

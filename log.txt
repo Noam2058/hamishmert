@@ -1,0 +1,3 @@
+↓ purim-holidays: k 50→42
+↓ purim-holidays: v 67→52
+מסכים שנבדקו: 47 · עם בעיה: 0 · טקסט קטן מ-main: 2 · שגיאות JS: 0

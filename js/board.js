@@ -4,7 +4,7 @@ import { prayersForDay, weeklyPrayers, lessonsForDay } from './prayers.js';
 import { SCREENS, LIVE_SCREENS, tickerItems, nextPrayer } from './screens.js';
 import { load, subscribe } from './store.js';
 import { BUILD } from './build.js';
-import { sceneForSlide, renderScene, holidayHasDesign, SCENE_TINT, sceneDiag, setSceneVersion } from './scenes.js';
+import { sceneForSlide, renderScene, holidayHasDesign, sceneHoliday, SCENE_TINT, sceneDiag, setSceneVersion } from './scenes.js';
 import { prefetchHalachot, DEFAULT_START } from './halacha-sa.js';
 import { prefetchMishna } from './mishna.js';
 
@@ -237,7 +237,7 @@ function bgFor(item, index) {
   const holiday = params.get('holiday') || ctx.day.holiday;
   const holidayOn = disp.holidayDesign !== false && holidayHasDesign(holiday);
   if (disp.bgImage && !holidayOn && item.type !== 'memorials' && !params.get('scene')) return Promise.resolve(disp.bgImage.replace(/"/g, ''));
-  let scene = params.get('bgscene') || sceneForSlide({ screen: item.type, index, holiday, theme: disp.theme, display: { ...disp, painted: isV2() } });
+  let scene = params.get('bgscene') || sceneForSlide({ screen: item.type, index, holiday: isV2() && !params.get('holiday') ? sceneHoliday(ctx.day) : holiday, theme: disp.theme, display: { ...disp, painted: isV2() } });
   // שבת חנוכה: מסך הכניסה המשולב – על רקע "ירושלים בכניסת שבת"
   if (!params.get('bgscene') && item.type === 'greeting' && disp.shabbatChanuka !== false && disp.scene !== 'none' && shabbatChanukaLit(ctx.day, ctx.now || nowDate())) scene = 'shabbatEve';
   const day = ctx.day;

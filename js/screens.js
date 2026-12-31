@@ -165,7 +165,9 @@ function greetingFor(ctx) {
   { const lit = display.shabbatChanuka !== false ? shabbatChanukaLit(day, ctx.now || new Date()) : 0;
     if (lit) { const rc = tags.includes('rosh-chodesh') ? ((day.night ? day.next.events : day.events).find((e) => /ראש חודש/.test(e)) || 'ראש חודש') : '';
       return { kind: 'shabbat-chanuka', lit, title: 'שבת שלום וחנוכה שמח', sub: parsha, candle: `נר ${NIGHTS_HE[lit]} של חנוכה${lit === 8 ? ' · זאת חנוכה' : ''}${rc ? ` · ${rc}` : ''}` }; } }
-  switch (day.season) {
+  // גרסה 2: בשבתות בין המצרים (וביום שישי) – ברכת שבת רגילה
+  const season = v2On(display) && day.season === 'three-weeks' && (tags.includes('shabbat') || (!day.night && day.dow === 5)) ? 'shabbat' : day.season;
+  switch (season) {
     case 'chanuka': {
       // הנר הראשון מודלק בערב כ"ד כסלו; טבת באותה שנה עברית כמו כסלו
       const n = day.hd.deltaDays(new HDate(24, 'Kislev', day.hd.getFullYear()));

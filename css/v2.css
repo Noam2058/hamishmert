@@ -86,9 +86,9 @@
 /* אבל ואזכרות – מאופק: בלי רימונים, רק הנר */
 .v2 #stage .ann.memorial::before, .v2 #stage .mem-card::before { background: none; }
 /* תשעה באב ויום הזיכרון: כל הלוח בלי עיטורים */
-.v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) :is(.card, .w-frame)::before,
-.v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) .card::after,
-.v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) .w-c { background: none; }
+.v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"], [data-holiday="fast"]) :is(.card, .w-frame)::before,
+.v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"], [data-holiday="fast"]) .card::after,
+.v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"], [data-holiday="fast"]) .w-c { background: none; }
 .v2 .ann-grid:has(> .memorial:only-child) { margin-inline: 280px; }
 .v2 .ann.memorial .t { font-size: 84px; } .v2 .ann.memorial .b { font-size: 52px; }
 
@@ -140,8 +140,8 @@
 /* קו מפריד עם רימון. בתשעה באב, ביום הזיכרון ובאזכרות נשאר הקו הפשוט */
 .v2 .flourish { background: url("../img/orn/divider.webp") center / contain no-repeat; height: 28px; margin-block: -5px; }
 .v2 :is(.w-crest, .greet) .flourish { height: 40px; }
-.v2 :is(.mem-card, .ann.memorial) .flourish > *, .v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) .flourish > * { display: inline; }
-.v2 :is(.mem-card, .ann.memorial) .flourish, .v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) .flourish { background: none; }
+.v2 :is(.mem-card, .ann.memorial) .flourish > *, .v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"], [data-holiday="fast"]) .flourish > * { display: inline; }
+.v2 :is(.mem-card, .ann.memorial) .flourish, .v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"], [data-holiday="fast"]) .flourish { background: none; }
 /* סרט: בד קטיפה באותם צבעים, פס זהב למעלה ולמטה, וקצוות מגולפים שגדלים עם גובה הסרט */
 .v2 .rb-body { clip-path: none; border-radius: 0; box-shadow: 0 8px 16px rgba(0,0,0,.35);
   background: url("../img/orn/bar.webp") top / 100% 6.5% no-repeat, url("../img/orn/bar.webp") bottom / 100% 6.5% no-repeat, linear-gradient(180deg, rgba(255,255,255,.1), transparent 30%, transparent 70%, rgba(0,0,0,.3)), url("../img/orn/cloth.webp") center / 800px 168px, linear-gradient(180deg, var(--rb1), var(--rb2) 60%, var(--rb3));

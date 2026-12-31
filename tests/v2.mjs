@@ -27,7 +27,7 @@ const SCREENS = (process.env.SCREENS || data.display.screens.map((x) => x.type).
 
 const DATES = { weekday: '2027-01-05T10:00', weeknight: '2027-01-05T18:30', netz: '2027-01-05T06:32', shma: '2027-01-05T08:40', friday: '2027-01-15T12:00', fridaynight: '2027-01-15T17:15', shabbat: '2027-01-16T10:00', motzash: '2027-01-16T19:00',
   mevarchim: '2027-02-06T10:00', roshchodesh: '2027-02-08T10:00', tubishvat: '2027-01-23T10:00', purim: '2027-03-23T10:00', erevpesach: '2027-04-21T10:00', pesach: '2027-04-22T10:00', cholhamoed: '2027-04-25T10:00', zikaron: '2027-05-11T10:00', atzmaut: '2027-05-12T10:00', omer: '2027-05-18T20:30', lagbaomer: '2027-05-25T10:00', yerushalayim: '2027-06-04T10:00',
-  shavuot: '2027-06-11T10:00', tishabav: '2027-08-12T10:00', elul: '2027-09-14T10:00', roshhashana: '2027-10-02T10:00', yomkippur: '2027-10-11T10:00', sukkot: '2027-10-16T10:00', cholhamoedsukkot: '2027-10-19T10:00', simchattorah: '2027-10-23T10:00', chanuka: '2026-12-10T18:40', chanukaday: '2026-12-07T10:00', shabbatchanuka: '2026-12-11T17:30' };
+  shavuot: '2027-06-11T10:00', tishabav: '2027-08-12T10:00', elul: '2027-09-14T10:00', roshhashana: '2027-10-02T10:00', yomkippur: '2027-10-11T10:00', sukkot: '2027-10-16T10:00', cholhamoedsukkot: '2027-10-19T10:00', simchattorah: '2027-10-23T10:00', chanuka: '2026-12-10T18:40', chanukaday: '2026-12-07T10:00', shabbatchanuka: '2026-12-11T17:30', taanit: '2027-07-22T10:00', shabbat3w: '2027-07-24T10:00', rchav: '2027-08-04T10:00', tubav: '2027-08-18T10:00' };
 const dates = process.env.DATES ? Object.fromEntries(process.env.DATES.split(',').map((d) => [d, DATES[d]])) : DATES;
 
 const FONTS = process.env.FONTS; // תיקיית גופנים מקומית (כשאין גישה ל-Google Fonts)
@@ -110,7 +110,10 @@ if (!process.env.NOYEAR) {
       return out;
     }, ['greeting', 'combined', 'prayers', 'zmanim', 'shabbat', 'holidays', 'molad', 'netz', 'omer', 'learning', 'lessons']);
   }
-  const diff = all.old.filter((x, i) => x !== all.new[i]);
+  // הבדל מכוון אחד: ברכת שבת (במקום "ברוכים הבאים") בשבתות בין המצרים
+  const meant = (o, n) => / greeting:/.test(o) && /ברוכים ?הבאים/.test(o) && /שבת ?שלום ?ומבורך/.test(n);
+  const diff = all.old.filter((x, i) => x !== all.new[i] && !meant(x, all.new[i]));
+  log(`ברכות שבת מתוקנות בבין המצרים: ${all.old.filter((x, i) => x !== all.new[i] && meant(x, all.new[i])).map((x) => x.slice(0, 13)).join(', ')}`);
   log(`השוואת שנה: ${all.old.length} מסכים, ${all.old.join(' ').match(/\d\d:\d\d/g).length} שעות, הבדלים: ${diff.length}`); diff.slice(0, 10).forEach((x) => log(`  ${x.slice(0, 200)}`));
 }
 writeFileSync(join(OUT, 'log.txt'), report.join('\n')); await browser.close(); process.exit(0);

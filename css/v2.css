@@ -210,3 +210,6 @@
 .sgp-ark .sgp-p { font-size: 88px; }
 .sgp-ark .sgp-times { margin-top: 26px; }
 .sgp-ark .sgp-n { display: block; margin-top: 22px; font: 700 42px var(--display); color: #e9c97c; text-shadow: 0 3px 10px rgba(0,0,0,.7); }
+
+/* תפילות החג: כותרת ביניים לליל החג וליום */
+.v2 .row.part { border-bottom: 0; padding-bottom: 0; } .v2 .row.part .k { color: var(--gold-2); font-family: var(--display); font-weight: 900; }

@@ -6,7 +6,8 @@ const cfg = window.SHUL_CONFIG || {};
 const qs = new URLSearchParams(location.search);
 const demo = qs.has('demo'); // ?demo – הדגמה מקומית בלי ענן (לבדיקות), לא נוגע בנתונים האמיתיים
 const boardId = qs.get('board') || cfg.boardId || 'my-shul';
-const CACHE_KEY = demo ? 'shulboard:demo' : `shulboard:data:${boardId}`;
+const demoLive = qs.get('demo') === 'live'; // ?demo=live – מתחיל מעותק של הנתונים האמיתיים (קריאה בלבד), והשינויים נשמרים רק בדפדפן
+const CACHE_KEY = demo ? (demoLive ? 'shulboard:demo-live' : 'shulboard:demo') : `shulboard:data:${boardId}`;
 
 export const mode = !demo && cfg.supabaseUrl && cfg.supabaseAnonKey ? 'supabase' : 'local';
 export { boardId };
@@ -28,9 +29,17 @@ function writeCache(data) {
 
 /** טעינה: מהשרת, ואם אין חיבור – מהעותק השמור */
 export async function load() {
+  // תצוגה מקדימה של שינויים שעוד לא נשמרו (ממשק הגבאי ← חגים)
+  if (qs.has('draft')) { try { return { data: normalize(JSON.parse(localStorage.getItem('shulboard:draft'))), source: 'draft' }; } catch { /* */ } }
   if (mode === 'local') {
     const d = readCache();
     if (d) return { data: normalize(d), source: 'local' };
+    if (demoLive) {
+      try {
+        const { data } = await (await sb()).from('boards').select('data').eq('id', boardId).maybeSingle();
+        if (data?.data) { writeCache(data.data); return { data: normalize(data.data), source: 'local' }; }
+      } catch { /* אין חיבור – נתוני הדגמה */ }
+    }
     const demo = demoData();
     writeCache(demo);
     return { data: normalize(demo), source: 'demo' };
@@ -69,6 +78,7 @@ export async function save(data) {
 
 /** האזנה לשינויים: Realtime של Supabase, אירוע storage במצב מקומי, ובדיקה תקופתית כגיבוי */
 export function subscribe(onChange) {
+  if (qs.has('draft')) return;
   const refresh = async () => { const r = await load(); onChange(r.data, r); };
   window.addEventListener('storage', (e) => { if (e.key === CACHE_KEY) refresh(); });
   window.addEventListener('shulboard:saved', refresh);

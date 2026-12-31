@@ -1,7 +1,7 @@
 // חגים ומועדים לתפילות מיוחדות: רשימת ימי החג, מתי הם חלים, ולוח התפילות שהגבאי הגדיר לכל אחד.
 import { HebrewCalendar, HDate } from './lib.js';
 import { renderHeb, computeDay, minToHhmm } from './jewish.js';
-import { resolveTime, fmtItemMin } from './prayers.js';
+import { resolveTime, fmtItemMin, hasTime } from './prayers.js';
 
 // [מפתח, שם, תבנית לזיהוי האירוע של hebcal]
 export const HOLIDAY_DAYS = [
@@ -70,6 +70,14 @@ export function holidayKeysOn(civil, il = true) {
   return holidayOccurrences(civil, 1, il).filter((o) => o.date.toDateString() === new Date(civil.getFullYear(), civil.getMonth(), civil.getDate(), 12).toDateString()).map((o) => o.key);
 }
 
+/** איזה יום ברצף (מ-1) – לחול המועד ולחנוכה */
+export function holidayDayNo(key, civil, il = true) {
+  const at = (i) => new Date(civil.getFullYear(), civil.getMonth(), civil.getDate() - i, 12);
+  let n = 0;
+  while (n < 9 && holidayKeysOn(at(n), il).includes(key)) n++;
+  return n;
+}
+
 /** הפעם הקרובה של חג (לתצוגה המקדימה בממשק) */
 export function nextOccurrence(key, from, il = true) {
   return holidayOccurrences(from, 400, il).find((o) => o.key === key) || null;
@@ -81,7 +89,7 @@ export function nextOccurrence(key, from, il = true) {
  * מחזיר [{key, label, dates: [Date], heb: 'ט״ז–כ׳ תשרי', rows: [{name, note, time, min}]}]
  */
 export function upcomingHolidaySchedules(data, s, now, daysAhead = 7) {
-  const list = (data.prayers || []).filter((p) => p.schedule === 'holiday' && p.holiday);
+  const list = (data.prayers || []).filter((p) => p.schedule === 'holiday' && p.holiday && hasTime(p.time));
   if (!list.length) return [];
   const keys = new Set(list.map((p) => p.holiday));
   // טווח רחב יותר – כדי שחג שמתחיל השבוע יוצג במלואו (כל ימי חנוכה / חול המועד)
@@ -97,13 +105,19 @@ export function upcomingHolidaySchedules(data, s, now, daysAhead = 7) {
     let day = null;
     try { day = computeDay(g.dates[0], s); } catch { /* */ }
     const ctx = day ? { candles: day.shabbat.candles, havdalah: day.shabbat.havdalah } : {};
+    // ליל החג הוא בערב היום שלפניו – הזמנים מחושבים לפי אותו ערב, והתפילות מוצגות לפני תפילות היום
+    const eveDate = new Date(g.dates[0].getTime() - 86400000);
     const rows = list.filter((p) => p.holiday === g.key && (!p.weekdays?.length || p.weekdays.includes(g.dates[0].getDay())))
-      .map((p) => { let min = null; try { min = resolveTime(p.time, g.dates[0], s, ctx); } catch { /* */ } return { name: p.name, note: p.note || '', min, time: fmtItemMin(min, p.time, s) }; })
-      .sort((a, b) => (a.min ?? 9999) - (b.min ?? 9999));
+      .map((p) => {
+        let min = null; try { min = resolveTime(p.time, p.eve ? eveDate : g.dates[(p.hdays?.[0] || 1) - 1] || g.dates[0], s, ctx); } catch { /* */ }
+        const days = p.hdays?.length && g.hds.length > 1 ? p.hdays.map((n) => g.hds[n - 1]).filter(Boolean).map((h) => renderHeb(h)).join(', ') : '';
+        return { name: p.name, note: [p.note, days].filter(Boolean).join(' · '), min, eve: !!p.eve, time: fmtItemMin(min, p.time, s) };
+      })
+      .sort((a, b) => (b.eve - a.eve) || (a.min ?? 9999) - (b.min ?? 9999));
     const first = renderHeb(g.hds[0]), lastH = g.hds.length > 1 ? renderHeb(g.hds[g.hds.length - 1]) : '';
     const sameMonth = g.hds.length > 1 && g.hds[0].getMonth() === g.hds[g.hds.length - 1].getMonth();
     const heb = lastH ? (sameMonth ? `${first.split(' ')[0]}–${lastH}` : `${first} – ${lastH}`) : first;
-    return { key: g.key, label: g.label, dates: g.dates, heb, rows };
+    return { key: g.key, label: g.label, dates: g.dates, eveDate, heb, rows };
   }).filter((g) => g.rows.length);
 }
 export { HDate };

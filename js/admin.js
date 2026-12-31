@@ -6,6 +6,7 @@ import { ZMANIM, HEB_MONTHS, computeDay, minToHhmm, fmtTime, yahrzeitIn, birthda
 import { refForDate, heNum, DEFAULT_START } from './halacha-sa.js';
 import { SCENE_CHOICES } from './scenes.js';
 import { HOLIDAY_DAYS, HOLIDAY_LABEL, nextOccurrence, holidayOccurrences } from './holidays.js';
+import { renderHolidays, FAMILIES } from './holidays-admin.js';
 import { annActive, annWhen, annBody, annClasses, annStyle, ANN_DEFAULT_FMT, ANN_SIZES, ANN_FONTS, ANN_BGS, ANN_COLORS } from './ann.js';
 
 const $ = (s) => document.querySelector(s);
@@ -350,7 +351,7 @@ LISTS.holidayPrayers = {
 
 const NAV = [
   ['', [['home', 'סקירה']]],
-  ['תפילות ושיעורים', [['prayers', 'תפילות'], ['holidayPrayers', 'תפילות החגים'], ['lessons', 'שיעורים']]],
+  ['תפילות ושיעורים', [['prayers', 'תפילות'], ['holidayPrayers', 'חגים ומועדים'], ['lessons', 'שיעורים']]],
   ['תוכן בלוח', [['announcements', 'הודעות'], ['dedications', 'לעילוי נשמת'], ['slides', 'תמונות שלי'], ['halachot', 'הלכה יומית']]],
   ['קהילה', [['memorials', 'אזכרות'], ['birthdays', 'ימי הולדת']]],
   ['הגדרות', [['shul', 'בית הכנסת'], ['display', 'תצוגה ועיצוב'], ['backup', 'גיבוי']]],
@@ -708,6 +709,7 @@ function searchAll(q) {
   return out.slice(0, 30);
 }
 function goToItem(k, id) {
+  if (k === 'holidayPrayers') { tab = k; renderNav(); const p = (DATA.prayers || []).find((x) => x.id === id); return showHolidays(p?.holiday, id); }
   tab = k; openIds.add(id); filters[k] = ''; renderNav(); renderList(k, { focusId: id, noFocus: true });
 }
 function bindSearch(input, box) {
@@ -731,6 +733,7 @@ function attention(day) {
     // חג קרוב בלי תפילות
     const occ = holidayOccurrences(day.civil, 21, DATA.synagogue.il !== false);
     const have = new Set((DATA.prayers || []).filter((p) => p.schedule === 'holiday').map((p) => p.holiday));
+    for (const f of FAMILIES) if (DATA.holidayPlan?.ok?.includes(f.id)) f.parts.forEach((p) => have.add(p[0])); // הגבאי סימן "כמו יום רגיל"
     const big = new Set(['rh1', 'yk', 'sukkot1', 'shmini', 'chanuka', 'purim', 'pesach1', 'pesach7', 'shavuot', 'tisha-bav', '9av', 'esther', 'erev-pesach']);
     const seen = new Set();
     for (const o of occ) {
@@ -845,6 +848,7 @@ function renderHome() {
   bindSearch($('#hsearch'), $('#hresults'));
   const go = (k, isNew, extra = {}) => {
     tab = k; renderNav();
+    if (k === 'holidayPrayers') return showHolidays(extra.holiday);
     if (isNew && LISTS[tab]) { const it = { ...LISTS[tab].blank(), ...extra }; (DATA[LISTS[tab].data || tab] ||= []).push(it); openIds.add(it.id); setDirty(); renderList(tab, { focusId: it.id }); updateCounts(); }
     else renderPanel();
   };
@@ -1010,8 +1014,11 @@ function renderNav() {
   try { history.replaceState(null, '', `#${tab}`); } catch {}
 }
 function updateCounts() { renderNav(); }
+const holApi = { DATA: () => DATA, esc, icon, fieldHtml, readField, setDirty, flash, freshPanel, updateCounts: () => updateCounts(), uid };
+const showHolidays = (target, id) => renderHolidays(holApi, target, id);
 function renderPanel() {
   if (tab === 'home') renderHome();
+  else if (tab === 'holidayPrayers') showHolidays();
   else if (LISTS[tab]) renderList(tab);
   else if (tab === 'shul') renderShul();
   else if (tab === 'display') renderDisplay();
@@ -1071,7 +1078,7 @@ async function enter() {
     return;
   }
   $('#login').hidden = true; $('#panel').hidden = false;
-  $('#who').innerHTML = mode === 'supabase' ? `${esc(user.email)} · <a href="#" id="out">התנתק</a>` : 'מצב מקומי – הנתונים נשמרים בדפדפן הזה';
+  $('#who').innerHTML = mode === 'supabase' ? `${esc(user.email)} · <a href="#" id="out">התנתק</a>` : location.search.includes('demo') ? 'מצב הדגמה – שום דבר לא נשמר ללוח האמיתי' : 'מצב מקומי – הנתונים נשמרים בדפדפן הזה';
   $('#out')?.addEventListener('click', async (e) => { e.preventDefault(); await signOut(); location.reload(); });
   const r = await load();
   DATA = r.data; SAVED = structuredClone(DATA);

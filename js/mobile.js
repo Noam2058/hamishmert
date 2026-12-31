@@ -147,7 +147,7 @@ function render() {
         <a class="btn wa" id="wa-shabbat" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shabbatText(s, sh, weekly, isShabbat))}">${icon('whatsapp')}שלח את זמני השבת בוואטסאפ</a>
       </section>`,
     hol: `${hols.length ? `<section class="card" id="t-hol"><h2>${icon('calendar')}תפילות החג</h2>
-        ${hols.map((g) => `<div class="sub-h">${esc(g.label)} · ${esc(g.heb)}</div><div class="rows">${g.rows.map((r) => row(r.name, esc(r.time), r.note)).join('')}</div>`).join('')}</section>` : ''}`,
+        ${hols.map((g) => `<div class="sub-h">${esc(g.label)} · ${esc(g.heb)}</div><div class="rows">${g.rows.map((r) => row(r.name, esc(r.time), [r.eve && 'בליל החג', r.note].filter(Boolean).join(' · '))).join('')}</div>`).join('')}</section>` : ''}`,
     ded: `${deds.length ? `<section class="card" id="t-ded"><h2>${icon('candle')}לעילוי נשמת</h2>
         ${deds.map((a) => `<div class="ann ${esc(a.style || '')} ${annClasses(a)}"${annStyle(a)}>${a.title ? `<h3>${esc(a.title)}</h3>` : ''}<p>${annBody(a.body)}</p></div>`).join('')}</section>` : ''}`,
     ann: `${anns.length ? `<section class="card" id="t-ann"><h2>${icon('megaphone')}הודעות <span class="pill">${anns.length}</span></h2>

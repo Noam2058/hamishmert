@@ -1,6 +1,6 @@
 // חישוב זמני תפילות ושיעורים: שעה קבועה או יחסית לזמן הלכתי.
 import { zmanimFor, tzParts, minutesOf, hhmmToMin, minToHhmm , minToHhmmss, computeDay } from './jewish.js';
-import { holidayKeysOn } from './holidays.js';
+import { holidayKeysOn, holidayDayNo } from './holidays.js';
 
 export const SCHEDULES = [
   ['weekday', 'חול'], ['friday', 'ערב שבת'], ['shabbat', 'שבת ומוצ"ש'],
@@ -68,7 +68,12 @@ export function describeTime(t) {
   return rel + wk;
 }
 
-function rowsFor(prayers, tags, dow, hkeys = []) {
+/** האם נקבעה שעה (תפילת חג שנוספה מההצעות מתחילה בלי שעה, ולא מוצגת בלוח עד שקובעים) */
+export const hasTime = (t) => !!t && (t.type === 'zman' || !!t.value);
+/** תפילה של חול המועד / חנוכה יכולה להיות רק בחלק מהימים (hdays: מספרי הימים, מ-1) */
+const onHday = (p, civil, il) => !p.hdays?.length || p.hdays.includes(holidayDayNo(p.holiday, civil, il));
+
+function rowsFor(prayers, tags, dow, hkeys = [], hol = {}) {
   // חג נשען על לוח השבת (ערב חג – על לוח החול, ומה שמוגדר ב"ערב חג" מחליף)
   const baseTag = tags.includes('shabbat') || tags.includes('yomtov') ? 'shabbat'
     : tags.includes('friday') ? 'friday' : 'weekday';
@@ -79,17 +84,25 @@ function rowsFor(prayers, tags, dow, hkeys = []) {
     if (!tags.includes(tag)) continue;
     for (const r of prayers.filter((p) => p.schedule === tag && ok(p))) map.set(r.name.trim(), r);
   }
-  // תפילות שהוגדרו לחג מסוים (ראש השנה, פורים…) גוברות על הכל באותו יום
-  for (const r of prayers.filter((p) => p.schedule === 'holiday' && hkeys.includes(p.holiday) && ok(p))) map.set(r.name.trim(), r);
+  // תפילות רגילות שהגבאי הסתיר בחג הזה
+  const { eveKeys = [], hide = {}, civil, il } = hol;
+  for (const k of [...hkeys, ...eveKeys.map((x) => `${x}:eve`)]) for (const n of hide[k] || []) map.delete(n);
+  // תפילות שהוגדרו לחג מסוים (ראש השנה, פורים…) גוברות על הכל באותו יום. תפילה של ליל החג (eve) שייכת ליום האזרחי שלפניו
+  for (const r of prayers.filter((p) => p.schedule === 'holiday' && !p.eve && hkeys.includes(p.holiday) && ok(p) && hasTime(p.time) && (!civil || onHday(p, civil, il)))) map.set(r.name.trim(), r);
+  const next = civil && addDays(civil, 1);
+  for (const r of prayers.filter((p) => p.schedule === 'holiday' && p.eve && eveKeys.includes(p.holiday) && hasTime(p.time) && onHday(p, next, il))) map.set(r.name.trim(), r);
   return [...map.values()];
 }
 
 /** רשימת התפילות ליום (day מגיע מ-computeDay) */
 export function prayersForDay(day, data, s, civil = day.civil, tags = day.tags, fridayMorning = true) {
   const ctx = { candles: day.shabbat.candles, havdalah: day.shabbat.havdalah };
-  let hkeys = [];
-  try { if ((data.prayers || []).some((p) => p.schedule === 'holiday')) hkeys = holidayKeysOn(civil, s.il !== false); } catch { /* */ }
-  const rows = rowsFor(data.prayers || [], tags, civil.getDay(), hkeys);
+  let hkeys = [], eveKeys = [];
+  const il = s.il !== false, hide = data.holidayPlan?.hide || {};
+  try {
+    if ((data.prayers || []).some((p) => p.schedule === 'holiday') || Object.keys(hide).length) { hkeys = holidayKeysOn(civil, il); eveKeys = holidayKeysOn(addDays(civil, 1), il); }
+  } catch { /* */ }
+  const rows = rowsFor(data.prayers || [], tags, civil.getDay(), hkeys, { eveKeys, hide, civil, il });
   const res = (r) => { const min = resolveTime(r.time, civil, s, ctx); return { id: r.id, name: r.name, note: r.note || '', min, time: fmtItemMin(min, r.time, s) }; };
   const out = rows.map(res);
   // ערב שבת: הבוקר הוא כמו יום חול – תפילות החול של הבוקר (לפני 12:00) נכנסות, אם לא הוגדרה בערב שבת תפילה באותו שם

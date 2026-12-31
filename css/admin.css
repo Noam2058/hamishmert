@@ -608,3 +608,40 @@ html[dir="rtl"] .group-title::after { background: linear-gradient(270deg, color-
 .design-opt input { width: 20px; height: 20px; flex: none; margin: 0; }
 .design-opt b, .design-opt small { display: block; }
 #dpv { max-width: 760px; margin-inline: auto; }
+
+/* ---------- חגים ומועדים ---------- */
+.hd-sum { color: var(--soft); font-weight: 600; } .hd-sum b { color: var(--ink); }
+.hd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+button.hd-card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: start; padding: 14px 16px; border-radius: 14px; border-inline-start: 4px solid var(--line); min-width: 0; white-space: normal; font-weight: 600; }
+.hd-card b { font: 900 21px/1.2 var(--display); } .hd-card .hd-when { font-size: 13px; font-weight: 800; color: var(--gold); } .hd-card .hd-date { font-size: 14px; color: var(--soft); }
+.hd-card .hd-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .hd-card small { color: var(--soft); font-size: 13px; }
+.hd-card.s-ready { border-inline-start-color: var(--ok); } .hd-card.s-none { border-inline-start-color: var(--danger); } .hd-card.s-part { border-inline-start-color: var(--gold); }
+.page-head h1 .badge { vertical-align: middle; margin-inline-start: 6px; }
+.hd-tip { background: var(--gold-soft); border-radius: 12px; padding: 12px 16px; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.hd-sec > h2 { flex-wrap: wrap; } .hd-sec > h2 small { font: 600 14px var(--body); color: var(--soft); }
+.hd-moon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gold-soft); color: var(--gold); }
+.hd-sec.eve .hd-moon { background: #1d2c4f; } .hd-sec.eve .hd-moon svg { color: #ecd28a; }
+.hd-rows { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.hd-row + .hd-row { border-top: 1px solid var(--line); }
+.hd-row .nm { flex: 1; min-width: 0; font-weight: 800; overflow-wrap: anywhere; } .hd-row small { color: var(--soft); font-weight: 600; font-size: 13.5px; margin-inline-start: 4px; }
+.hd-row .tm { font: 900 21px var(--display); font-variant-numeric: tabular-nums; min-width: 58px; text-align: end; white-space: nowrap; }
+button.hd-line { display: flex; width: 100%; align-items: center; gap: 12px; border: 0; border-radius: 0; background: transparent; padding: 12px 14px; text-align: start; font-size: 16.5px; white-space: normal; }
+button.hd-line:hover { background: var(--surface-2); } .hd-line .chev { color: var(--soft); display: grid; } .hd-row.open .chev svg { transform: rotate(180deg); }
+.hd-row.miss .tm { font: 800 14px var(--body); color: var(--danger); }
+.hd-row.auto { display: flex; align-items: center; gap: 12px; padding: 7px 14px; padding-inline-end: 46px; background: var(--surface-2); color: var(--soft); }
+.hd-row.auto .nm { font-weight: 600; } .hd-row.auto .tm { font-weight: 700; font-size: 19px; }
+.hd-row.off .nm, .hd-row.off .tm { opacity: .55; text-decoration: line-through; } .hd-row.off .nm small { text-decoration: none; }
+.hd-act { display: flex; gap: 6px; } .hd-act button { min-height: 36px; }
+.hd-edit { padding: 4px 14px 14px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 12px; background: var(--surface); } .hd-edit .form-grid { padding-top: 10px; } .hd-edit .form-grid > .fld:nth-child(3) { grid-column: 1 / -1; }
+.hd-days label { position: relative; font-size: 14px; line-height: 1.1; height: 44px; } .hd-days small { display: block; font-size: 11px; opacity: .75; }
+.hd-none { padding: 14px; color: var(--soft); }
+.hd-sug { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; } .hd-sug > span { font-size: 14px; font-weight: 700; color: var(--soft); }
+button.chip { border-radius: 999px; padding: 7px 13px; font-size: 14px; gap: 5px; border-style: dashed; } button.chip svg { width: 15px; height: 15px; color: var(--gold); }
+.hd-tabs { display: flex; flex-wrap: wrap; gap: 7px; } .hd-tabs .chip { border-style: solid; } .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.hd-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .hd-copy { display: flex; align-items: center; gap: 6px; color: var(--soft); } .hd-copy select { width: 210px; max-width: 100%; padding-block: 6px; font-size: 14px; }
+.hd-pv > h2 small { font: 600 14px var(--body); color: var(--soft); }
+@media (max-width: 640px) {
+  .hd-grid { grid-template-columns: 1fr 1fr; gap: 9px; } button.hd-card { padding: 11px 12px; } .hd-card b { font-size: 18px; } .hd-card .hd-foot { flex-wrap: wrap; gap: 4px 8px; }
+  .hd-row.auto { padding-inline-end: 14px; gap: 8px; } button.hd-line { gap: 8px; }
+}
+.nav button { justify-content: flex-start; }

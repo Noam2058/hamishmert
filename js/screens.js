@@ -506,7 +506,7 @@ export const SCREENS = {
       const days = Math.round((g.dates[0] - new Date(ctx.day.civil.getFullYear(), ctx.day.civil.getMonth(), ctx.day.civil.getDate(), 12)) / 86400000);
       const when = isToday ? 'היום' : days === 1 ? 'מחר' : `בעוד ${days} ימים`;
       return `<section class="card hol"><h3>${esc(g.label)}</h3><div class="hol-when"><span class="pillw${isToday ? ' now' : ''}">${when}</span> ${esc(g.heb)}</div>
-        <div class="rows${g.rows.length > 6 ? ' compact' : ''}">${g.rows.map((r) => `<div class="row"><div class="k">${esc(r.name)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</div><div class="v">${esc(r.time)}</div></div>`).join('')}</div></section>`;
+        <div class="rows${g.rows.length > 6 ? ' compact' : ''}">${g.rows.map((r, i) => `${g.rows.some((x) => x.eve) && (!i || r.eve !== g.rows[i - 1].eve) ? `<div class="row part"><div class="k">${r.eve ? `ליל ${esc(g.label)}` : 'ביום'}</div><div class="v"></div></div>` : ''}<div class="row"><div class="k">${esc(r.name)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</div><div class="v">${esc(r.time)}</div></div>`).join('')}</div></section>`;
     };
     const slides = [];
     for (let i = 0; i < groups.length; i += 3) {

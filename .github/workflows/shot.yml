@@ -50,4 +50,4 @@ jobs:
           git init -q && git checkout -q -b "$B"
           git config user.email "actions@github.com" && git config user.name "actions"
           git add -A && git commit -qm "shot"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" test-results
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$B"

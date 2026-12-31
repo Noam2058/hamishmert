@@ -365,7 +365,7 @@ function shabbatPainted(ctx, gr, v) {
   if (sh.candles && !now) times.push(['הדלקת נרות', fmtTime(sh.candles, s.tz, 'floor')]);
   if (sh.havdalah) times.push(['צאת השבת', fmtTime(sh.havdalah, s.tz, 'ceil')]);
   const chips = [...(sh.specialShabbat || []), ...(sh.mevarchim || [])];
-  return `<div class="sgp sgp-${v}">
+  return `<div class="sgp sgp-${v}${GREET_F ? ` fr-${GREET_F}` : ''}">
     <div class="sgp-t">${esc(gr.title)}</div>
     ${flourish}
     <div class="sgp-p">${esc(gr.sub || '')}${chips.length ? `<small>${chips.map(esc).join(' · ')}</small>` : ''}</div>
@@ -373,6 +373,7 @@ function shabbatPainted(ctx, gr, v) {
     ${s.name ? `<div class="sgp-n">${esc(s.name)}</div>` : ''}
   </div>`;
 }
+const GREET_F = (() => { try { return (new URLSearchParams(location.search).get('frame') || '').replace(/\W/g, ''); } catch { return ''; } })();
 const GREET_V = (() => { try { return new URLSearchParams(location.search).get('greet'); } catch { return null; } })();
 
 export const SCREENS = {

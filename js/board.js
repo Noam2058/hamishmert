@@ -251,7 +251,6 @@ function setBg(url) {
   $('#stage').classList.toggle('has-scene', !!url);
   $('#stage').style.setProperty('--tint', SCENE_TINT[/scenes\/(\w+)\.webp/.exec(url || '')?.[1]] || '222 50% 14%');
   if ((cur?.dataset.url || '') === (url || '')) return;
-  // גרסה 2: כשהרקע מתחלף, הציור נראה נקי לרגע לפני שהכרטיסים עולים
   host.querySelectorAll('.layer:not(.on)').forEach((l) => l.remove());
   if (cur) { cur.classList.remove('on'); cur.classList.add('old'); setTimeout(() => cur.remove(), 1400); }
   if (!url) return;
@@ -320,7 +319,7 @@ function fitText(root) {
 function show(next) {
   const host = $('#screens');
   const el = document.createElement('div');
-  el.className = (next.full ? 'screen full' : 'screen') + (isV2() && current && current.type !== next.type ? ' reveal' : '');
+  el.className = next.full ? 'screen full' : 'screen';
   $('#stage').dataset.screen = next.type;
   $('#stage').classList.toggle('fullslide', !!next.full);
   el.innerHTML = next.html;

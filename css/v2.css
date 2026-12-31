@@ -16,9 +16,9 @@
 .v2 #stage.has-scene { --veil-top: rgba(5, 12, 28, .16); --veil-bottom: rgba(5, 12, 28, .26); }
 .v2 #stage.has-scene header.band { background: linear-gradient(180deg, color-mix(in srgb, var(--head-band) 90%, transparent), color-mix(in srgb, var(--head-band) 58%, transparent)); }
 
-/* הציור מוצג נקי לרגע לפני שהכרטיסים עולים */
-.v2 .screen.reveal.on { transition: opacity .8s ease .95s; }
-.v2.lite .screen.reveal.on { transition-delay: .3s; }
+/* התוכן והרקע עולים יחד */
+.v2 .screen { transition-duration: .6s; }
+.v2 #bg .layer { transition-duration: .8s; }
 
 /* ---------- כרטיסים ---------- */
 .v2 .grid, .v2 .hero { margin-inline: 58px; gap: 32px; }
@@ -169,3 +169,8 @@
 .v2 .mo-note { font-size: 46px; line-height: 1.2; margin-top: 10px; }
 /* פרשת השבוע: תמיד באותו גובה, קרוב לראש הפס, גם כשאין שורת מועד מתחתיה */
 .v2 .band .side.left { align-self: start; padding-top: 22px; }
+/* שני ימי ראש חודש עם שם יום ארוך (שתי שורות): מצטופפים מעט */
+.v2 .molad .card:last-child .mo-day { text-wrap: balance; line-height: 1.02; }
+.v2 .molad .card:last-child .body.mo:has(.mo-rc + .mo-rc) { gap: 8px; }
+.v2 .molad .card:last-child .body.mo:has(.mo-rc + .mo-rc) .mo-rc { font-size: 72px; line-height: 1.1; }
+.v2 .molad .card:last-child .body.mo:has(.mo-rc + .mo-rc) .mo-day { font-size: 80px; }

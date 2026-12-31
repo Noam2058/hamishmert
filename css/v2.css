@@ -125,3 +125,34 @@
 .v2 .card:not(.mem)::before { opacity: .95; }
 .v2 .card.hol .pillw.now { color: #1d1a10; }
 .v2 #stage.has-scene :is(.mem-card, .bday-card):not(.is-today) .when { color: #ffe7a6; background: rgba(255, 231, 166, .14); }
+
+/* ---------- אייקונים, סרטים ותוויות מצוירים (הציור מחליף את ה-SVG; בעיצוב הקודם הכול נשאר כמו שהיה) ---------- */
+.v2 :is(.side-art, .ps-art, .book, .cake, .flourish, .candle) > * { display: none; }
+.v2 :is(.side-art, .ps-art, .book, .cake, .candle) { background: center / contain no-repeat; filter: drop-shadow(0 8px 12px rgba(0,0,0,.4)); }
+.v2 .side-art { background-image: radial-gradient(ellipse 26% 13% at 50% 13%, rgba(255, 205, 110, .4), transparent), url("../img/orn/candles.webp"); background-size: 100% 100%, contain; }
+.v2 .side-art.wide { background-image: radial-gradient(ellipse 14% 14% at 47% 14%, rgba(255, 205, 110, .45), transparent), url("../img/orn/havdalah.webp"); }
+.v2 .sb-card .side-art, .v2 .sb-card .side-art.wide { width: 320px; height: 214px; margin: -8px 0; }
+.v2 .ps-art { background-image: url("../img/orn/scroll.webp"); width: 260px; height: auto; flex: 1 1 116px; min-height: 108px; max-height: 190px; margin: 0; }
+.v2 .card.lesson .book { background-image: url("../img/orn/book.webp"); width: 156px; height: 92px; margin: -8px 0; }
+.v2 .cake { background-image: url("../img/orn/cake.webp"); }
+.v2 .bday-card .cake { height: 128px; }
+.v2 .candle { background-image: url("../img/orn/ner.webp"); width: 104px; height: 128px; }
+/* קו מפריד עם רימון. בתשעה באב, ביום הזיכרון ובאזכרות נשאר הקו הפשוט */
+.v2 .flourish { background: url("../img/orn/divider.webp") center / contain no-repeat; height: 28px; margin-block: -5px; }
+.v2 :is(.w-crest, .greet) .flourish { height: 40px; }
+.v2 :is(.mem-card, .ann.memorial) .flourish > *, .v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) .flourish > * { display: inline; }
+.v2 :is(.mem-card, .ann.memorial) .flourish, .v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) .flourish { background: none; }
+/* סרט: בד קטיפה באותם צבעים, פס זהב למעלה ולמטה, וקצוות מגולפים שגדלים עם גובה הסרט */
+.v2 .rb-body { clip-path: none; border-radius: 0; box-shadow: 0 8px 16px rgba(0,0,0,.35);
+  background: url("../img/orn/bar.webp") top / 100% 6.5% no-repeat, url("../img/orn/bar.webp") bottom / 100% 6.5% no-repeat, linear-gradient(180deg, rgba(255,255,255,.1), transparent 30%, transparent 70%, rgba(0,0,0,.3)), url("../img/orn/cloth.webp") center / 800px 168px, linear-gradient(180deg, var(--rb1), var(--rb2) 60%, var(--rb3));
+  background-blend-mode: normal, normal, normal, overlay, normal; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+.v2 .ribbon::before, .v2 .ribbon::after { z-index: 2; width: auto; height: 123.7%; aspect-ratio: 320 / 398; max-width: 92px; background: url("../img/orn/finial.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+.v2 .ribbon::before { right: 44px; transform: translate(51%, -50%) scaleX(-1); }
+.v2 .ribbon::after { left: 44px; transform: translate(-51%, -50%); }
+.v2 .g-combined .ribbon::before, .v2 .g-combined .ribbon::after { width: auto; height: 123.7%; max-width: 72px; }
+.v2 .g-combined .ribbon::before { right: 36px; } .v2 .g-combined .ribbon::after { left: 36px; }
+.v2 .chg-list { gap: calc(var(--rb-fs, 40px) * .62); }
+.v2 .chg-list:not(:has(> :nth-child(4))) { gap: calc(var(--rb-fs, 40px) * 1); }
+/* תווית זהב */
+.v2 .capsule span, .v2 .w-name { background: none; border-radius: 0; box-shadow: none; border: 0 solid transparent; border-image: url("../img/orn/plate.webp") 0 86 fill / 0 48px stretch; filter: drop-shadow(0 5px 8px rgba(0,0,0,.35)); color: #1b1408; padding-inline: 58px; text-shadow: 0 1px 0 rgba(255, 240, 200, .5); }
+.v2 .ps-chips span { color: #1b1408; background: linear-gradient(180deg, #f3dc9a, #d3a94e); text-shadow: none; }

@@ -35,15 +35,19 @@
   background: url("../img/orn/keter.webp") center bottom / contain no-repeat; }
 .v2 .card h3 { font-size: 50px; }
 
+/* שורה עם עמודה שלישית רחבה (הרבה שינויים בתפילה): משתמשים בכל הרוחב, כדי ששמות הזמנים לא יישברו */
+.v2 .grid[style*="1.25fr"] { margin-inline: 0; gap: 26px; }
+
 /* הזמן הבא היום */
 .v2 .row.znext { background: color-mix(in srgb, var(--next-ink) 11%, transparent); border-radius: 12px; border-bottom-color: transparent; }
 .v2 .row.znext .k, .v2 .row.znext .v { color: var(--next-ink); }
 
 /* מסכי טקסט: שוליים רחבים, כדי שהציור ייראה משני הצדדים */
-.v2 .halacha:not(.len-l):not(.len-xl):not(.mishna), .v2 .card.learn { margin-inline: 190px; }
+.v2 .halacha:not(.wide):not(.mishna), .v2 .card.learn { margin-inline: 190px; }
 .v2 .grid > .card.learn:not(:only-child) { margin-inline: 0; }
-.v2 .screen:has(> .halacha), .v2 .screen:has(.card.learn) { padding-top: 14px; }
+.v2 .screen:has(.card.learn) { padding-top: 14px; }
 .v2 .screen-title { font-size: 64px; }
+.v2 .screen:has(> .halacha) .screen-title { font-size: 56px; }
 
 /* ---------- הנץ: בלי כרטיס, הספירה על הזריחה עצמה ---------- */
 .v2 #stage[data-screen="netz"] #bg::after { background: rgba(4, 7, 24, calc(.66 - .58 * var(--dawn, 0))); }
@@ -54,3 +58,44 @@
 .v2 .netz .count { font-size: 380px; color: #fff6df; letter-spacing: 4px; text-shadow: 0 6px 34px rgba(0,0,0,.65); }
 .v2 .netz .sub { font-size: 74px; color: #fff6df; text-shadow: 0 3px 16px rgba(0,0,0,.8); }
 .v2 .netz .sub b { color: var(--gold-2); }
+
+/* ---------- מסך הברכה (ימי חול וחגים) ---------- */
+.v2 .welcome .w-frame { width: min(1340px, 100%); padding: 96px 80px 56px; gap: 20px; background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--field) 80%, transparent), color-mix(in srgb, var(--head-band) 93%, transparent)); }
+.v2 .w-frame::before { content: ""; position: absolute; top: -78px; left: 50%; width: 360px; height: 150px; transform: translateX(-50%); background: url("../img/orn/keter.webp") center bottom / contain no-repeat; }
+.v2 .w-c { width: 178px; height: 178px; background: url("../img/orn/corner-l.webp") top left / contain no-repeat; opacity: 1; }
+.v2 .w-title { font-size: 168px; text-wrap: balance; }
+.v2 .welcome .w-title.long { font-size: 150px; white-space: nowrap; }
+.v2 .w-sub { font-size: 60px; text-wrap: balance; }
+.v2 .w-name { font: 900 62px/1.15 var(--display); padding: 6px 50px 12px; }
+
+/* ---------- חנוכה ---------- */
+.v2 .greet-ch { grid-template-columns: 660px 1fr; gap: 10px; margin-left: 236px; margin-right: 176px; }
+.v2 .greet-ch .ch-art { display: grid; place-items: center; }
+.v2 .greet-ch .sg-chanukiah { width: 760px; max-width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 26px rgba(0,0,0,.55)); }
+.v2.lite .greet-ch .sg-chanukiah { filter: none; }
+.v2 .greet-ch .words { padding-inline: 0; background: none; }
+.v2 .greet-ch .words > * { white-space: nowrap; }
+
+/* ---------- העומר, הודעות, לעילוי נשמת, משנה, תמונות ---------- */
+.v2 .card.omer { margin-inline: 130px; padding: 44px 60px 36px; gap: 14px; }
+.v2 .omer .s { font-size: 44px; color: var(--ink); }
+.v2 .omer .n { font-size: 220px; }
+.v2 .omer .t { font-size: 64px; }
+.v2 .omer-bar { width: 1220px; } .v2 .omer-bar i { height: 20px; }
+
+.v2 .ann-grid { margin-inline: 58px; padding-top: 14px; }
+.v2 .ann-grid:has(> :only-child) { margin-inline: 170px; }
+.v2 .ann-grid > .card.ann { overflow: visible; padding: 64px 44px 40px; }
+.v2 .ann-grid > .card.ann:not(.memorial)::after { content: ""; position: absolute; z-index: 2; top: -46px; left: 50%; width: 216px; height: 88px; transform: translateX(-50%); pointer-events: none; background: url("../img/orn/keter.webp") center bottom / contain no-repeat; }
+/* אבל ואזכרות – מאופק: בלי רימונים ובלי כתר, רק הנר */
+.v2 #stage .ann.memorial::before, .v2 #stage .mem-card::before { background: none; }
+/* תשעה באב ויום הזיכרון: כל הלוח בלי עיטורים */
+.v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) :is(.card, .w-frame)::before,
+.v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) .card::after,
+.v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) .w-c { background: none; }
+.v2 .ann-grid:has(> .memorial:only-child) { margin-inline: 280px; }
+.v2 .ann.memorial .t { font-size: 84px; } .v2 .ann.memorial .b { font-size: 52px; }
+
+.v2 .card.mishna:not(.wide) { margin-inline: 130px; }
+
+.v2 .img-slide:not(.fit-full) { margin-inline: 58px; box-shadow: 0 20px 44px rgba(0,0,0,.4); }

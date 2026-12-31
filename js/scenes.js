@@ -783,7 +783,8 @@ async function diskPut(k, blob) {
 }
 // ---------- רקעים מצוירים (גרסה 2) ----------
 // קובץ תמונה לכל סצנה. אם הקובץ לא נטען (אין רשת ואין מטמון) – חוזרים לציור בקוד.
-export const PAINTED = new Set(['jerusalem', 'heichal', 'sunpath', 'sunrise', 'shabbatEve', 'kotel', 'library', 'stainedGlass', 'yahrzeit', 'moonNight', 'almond', 'shushan', 'seaSplit']);
+export const PAINTED = new Set(['jerusalem', 'heichal', 'sunpath', 'sunrise', 'shabbatEve', 'kotel', 'library', 'stainedGlass', 'yahrzeit', 'moonNight', 'almond', 'shushan', 'seaSplit',
+  'papercut', 'wheatField', 'festive', 'safed', 'pomegranates', 'shofarDawn', 'gates', 'candlesRow', 'sukkah', 'sukkahNight', 'torahFlags', 'chanukaWindow', 'oilJugs', 'kalaniot', 'bonfire', 'sinai', 'israelFlags', 'ruins', 'selichot']);
 const paintedOk = new Map();
 function paintedScene(scene) {
   if (paintedOk.has(scene)) return paintedOk.get(scene);

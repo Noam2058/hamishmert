@@ -308,6 +308,9 @@ function fitText(root) {
   root.querySelectorAll('.halacha .x').forEach((x) => {
     const card = x.closest('.card');
     const over = () => { const need = [...card.children].reduce((a, c) => a + c.offsetHeight, 0) + (card.children.length - 1) * parseFloat(getComputedStyle(card).rowGap || 0) + parseFloat(getComputedStyle(card).paddingTop) + parseFloat(getComputedStyle(card).paddingBottom); return need > card.clientHeight + 1 || card.scrollHeight > card.clientHeight + 1; };
+    // גרסה 2: קודם מרחיבים את הכרטיס לכל הרוחב, ורק אם זה לא מספיק מקטינים את הטקסט
+    if (isV2()) x.style.fontSize = ''; // מתחילים מהגודל המלא (מדידה ראשונה קורית לפעמים לפני שהגופן נטען)
+    card.classList.remove('wide'); if (over()) card.classList.add('wide');
     let size = parseFloat(getComputedStyle(x).fontSize), guard = 0;
     while (over() && size > 20 && guard++ < 60) { size -= 1.5; x.style.fontSize = `${size}px`; }
   });

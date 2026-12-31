@@ -53,6 +53,7 @@ export function demoData() {
     },
     display: {
       theme: 'classic',
+      design: 'v2', // v2: רקעים ועיטורים מצוירים · v1: העיצוב הקודם
       bgImage: '',
       scene: 'auto',
       holidayDesign: true,

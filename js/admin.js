@@ -896,13 +896,18 @@ function renderShul() {
 }
 
 // ---------- תצוגה ----------
+const designPreview = (v) => { const q = new URLSearchParams(location.search); q.set('preview', ''); q.set('design', v); q.set('screens', 'prayers,zmanim,shabbat'); q.set('sec', '6'); return `index.html?${q}`; };
 function renderDisplay() {
   freshPanel();
   const d = DATA.display;
   const sel = (k, opts, val) => `<select data-d="${k}">${opts.map(([v, l]) => `<option value="${v}" ${val === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   $('#panel').innerHTML = `
     ${head('תצוגה ועיצוב', 'סדר המסכים, כמה זמן כל אחד מוצג, ועיצוב הלוח. מסך בלי תוכן (למשל אין אזכרות השבוע) מדולג אוטומטית.')}
-    <section class="card"><h2>${icon('display')}עיצוב</h2><div class="form-grid">
+    <section class="card"><h2>${icon('display')}עיצוב</h2>
+      <div class="design-pick" role="radiogroup" aria-label="עיצוב הלוח">${[['v2', 'העיצוב החדש', 'רקעים ועיטורים מצוירים'], ['v1', 'העיצוב הקודם', 'הרקעים שהיו עד גרסה 2']].map(([v, l, sub]) => `<label class="design-opt"><input type="radio" name="design" data-d="design" value="${v}" ${(d.design || 'v2') === v ? 'checked' : ''}><span><b>${l}</b><small>${sub}</small></span></label>`).join('')}</div>
+      <div class="preview" id="dpv"><iframe title="תצוגה מקדימה של העיצוב" src="${designPreview(d.design || 'v2')}" loading="lazy" tabindex="-1"></iframe></div>
+      <p class="note">זו תצוגה מקדימה. הלוח בבית הכנסת מתחלף רק אחרי שמירה.</p>
+      <div class="form-grid">
       <label class="fld"><span>ערכת צבעים</span>${sel('theme', THEMES, d.theme)}<small class="muted"><a href="themes-preview.html${esc(location.search)}" target="_blank" rel="noopener">לראות את כל הערכות ↗</a> · <a href="holidays-preview.html${esc(location.search)}" target="_blank" rel="noopener">הלוח בחגים ↗</a></small></label>
       <label class="fld"><span>רקעים</span>${sel('scene', SCENE_CHOICES, d.scene || 'auto')}</label>
       <label class="fld"><span>מסך הכניסה בשבת</span>${sel('shabbatGreet', [['v2', 'שער בורדו עם פמוטי זהב'], ['v3', 'קשת אבן ירושלמית'], ['classic', 'העיצוב הקודם (נרות וגביע)']], d.shabbatGreet || 'v2')}</label>
@@ -941,6 +946,7 @@ function renderDisplay() {
   const upd = (e) => {
     const el = e.target;
     const val = el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value : el.value;
+    if (el.dataset.d === 'design') { if (!el.checked || d.design === el.value) return; const f = p.querySelector('#dpv iframe'); if (f) f.src = designPreview(el.value); }
     if (el.dataset.d) d[el.dataset.d] = el.dataset.d === 'shmaWindowMin' ? +val : val;
     else if (el.dataset.o) d.offHours[el.dataset.o] = val;
     else if (el.dataset.sc) { const row = el.closest('.screen-row'); d.screens[+row.dataset.i][el.dataset.sc] = val; if (el.dataset.sc === 'enabled') row.classList.toggle('off', !val);
@@ -949,6 +955,8 @@ function renderDisplay() {
     setDirty();
   };
   p.addEventListener('change', upd); p.addEventListener('input', upd);
+  const dpv = p.querySelector('#dpv'); const dfit = () => { const f = dpv.querySelector('iframe'); if (f) f.style.transform = `scale(${dpv.clientWidth / 1920})`; };
+  dfit(); new ResizeObserver(dfit).observe(dpv);
   makeSortable(p.querySelector('.screen-list'), '.screen-row', (order) => { reorder(d.screens, order); setDirty(); renderDisplay(); });
   p.querySelector('#go-netz-row')?.addEventListener('click', () => {
     const i = d.screens.findIndex((x) => x.type === 'netz'); const row = p.querySelector(`.screen-row[data-i="${i}"]`);

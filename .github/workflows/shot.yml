@@ -13,9 +13,19 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm i playwright@1.47.2 && npx playwright install --with-deps chromium
-      - run: node tests/shot.mjs
+      - if: ${{ !startsWith(inputs.shots, 'v2') }}
+        run: node tests/shot.mjs
         env:
           SHOTS: ${{ inputs.shots }}
+      # shots = "v2": בדיקה מלאה של הבראנץ׳ מול main, עם הנתונים האמיתיים (קריאה בלבד)
+      - if: ${{ startsWith(inputs.shots, 'v2') }}
+        run: |
+          git clone -q --depth 1 -b main "https://github.com/${{ github.repository }}" ../main
+          node tests/v2.mjs
+        env:
+          MAIN_DIR: ../main
+          JOBS: 5
+          SAVE: '-greeting-|^(weekday|friday|fridaynight|shabbat|netz|shma|omer|mevarchim)-|^(purim|pesach|cholhamoed|yomkippur|tishabav|sukkot|chanukaday)-(combined|zmanim|holidays)'
       - name: push results to test-results branch
         if: always()
         run: |

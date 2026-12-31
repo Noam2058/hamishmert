@@ -201,13 +201,23 @@ function welcomeHtml(ctx, gr) {
     <div class="w-frame">
       <span class="w-c tl"></span><span class="w-c tr"></span><span class="w-c bl"></span><span class="w-c br"></span>
       <div class="w-crest">${flourish}</div>
-      <div class="w-title">${esc(gr.title)}</div>
+      <div class="w-title${String(gr.title).length > 13 ? ' long' : ''}">${esc(gr.title)}</div>
       <div class="w-sub">${esc(gr.sub || '')}</div>
       ${s.name ? `<div class="w-name">${esc(s.name)}</div>` : ''}
     </div>
   </div>`;
 }
 
+
+/** גרסה 2: ברכות החגים על הציור עצמו. בחנוכה – החנוכייה מצוירת בקוד, עם מספר הנרות של הלילה */
+function holidayGreetV2(ctx, gr) {
+  const { s } = ctx;
+  if (gr.kind === 'chanuka') return `<div class="greet greet-ch"><div class="ch-art">${sgChanukiah(gr.lit)}</div>
+      <div class="words"><div class="gt">${esc(gr.title)}</div>${flourish}<div class="gs">${esc(gr.sub || '')}</div>${gr.extra ? `<div class="gx">${esc(gr.extra)}</div>` : ''}
+      ${s.name ? `<div class="gn">${esc(s.name)}</div>` : ''}</div></div>`;
+  return welcomeHtml(ctx, gr);
+}
+const v2On = () => document.documentElement.classList.contains('v2');
 
 /* ---------- מסך כניסה חגיגי לשבת (גרסה 2 – בתצוגה מקדימה: ?greet=v2) ---------- */
 const GOLD_DEFS = `<defs>
@@ -355,6 +365,7 @@ export const SCREENS = {
     // ספר התורה במסך הכניסה – תמונה אמיתית (img/torah.webp); בחגים – האיורים המצוירים
     if (gr.kind === 'torah') return welcomeHtml(ctx, gr);
     { const gv = GREET_V || ctx.display.shabbatGreet || 'v2'; if ((gr.kind === 'shabbat' || gr.kind === 'shabbat-chanuka') && /^v[2-5]$/.test(gv || '')) return shabbatGreetV2(ctx, gr, gv); } // ימים רגילים: מסך כניסה בלי איור – מסגרת מעוטרת ומידע להיום
+    if (v2On()) return holidayGreetV2(ctx, gr);
     try { img = greetingArt(gr.kind, { lit: gr.lit }); } catch { /* */ }
     return `<div class="greet">
       ${img ? `<img class="art" src="${img}" alt="">` : ''}

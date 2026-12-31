@@ -17,12 +17,14 @@ jobs:
         run: node tests/shot.mjs
         env:
           SHOTS: ${{ inputs.shots }}
-      # shots = "v2": בדיקה מלאה של הבראנץ׳ מול main, עם הנתונים האמיתיים (קריאה בלבד)
+      # shots = "v2" (או "v2:weekday,purim" לתאריכים נבחרים): בדיקה מלאה של הבראנץ׳ מול main, עם הנתונים האמיתיים (קריאה בלבד)
       - if: ${{ startsWith(inputs.shots, 'v2') }}
         run: |
           git clone -q --depth 1 -b main "https://github.com/${{ github.repository }}" ../main
+          D="${SHOTS#v2}"; D="${D#:}"; [ -n "$D" ] && export DATES="$D"
           node tests/v2.mjs
         env:
+          SHOTS: ${{ inputs.shots }}
           MAIN_DIR: ../main
           JOBS: 5
           SAVE: '-greeting-|^(weekday|friday|fridaynight|shabbat|netz|shma|omer|mevarchim)-|^(purim|pesach|cholhamoed|yomkippur|tishabav|sukkot|chanukaday)-(combined|zmanim|holidays)'

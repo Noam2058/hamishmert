@@ -1,8 +1,8 @@
 // Service Worker: שומר את קוד הלוח, הספריות והגופנים כדי שהלוח יעבוד גם בלי אינטרנט.
-const VERSION = 'shulboard-v18';
+const VERSION = 'shulboard-v19';
 // ציורי הרקע והעיטורים: מהמטמון קודם, ונשמרים גם בין גרסאות – כדי לא להוריד אותם שוב דרך ראוטר ה-SIM.
 // מחליפים ציור? מעלים את המספר כאן.
-const IMG_CACHE = 'shulboard-img-1';
+const IMG_CACHE = 'shulboard-img-2';
 // ספריות חיצוניות – נשמרות כבר בהתקנה, כדי שהלוח יעלה גם בלי אינטרנט
 const CDN = [
   'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@500;600;700;800&family=Suez+One&display=swap',
@@ -10,7 +10,7 @@ const CDN = [
 const SHELL = [
   './', './index.html', './m.html', './config.js', './manifest.webmanifest', './m.webmanifest',
   './css/board.css', './css/v2.css', './fonts/fonts.css', './fonts/2sDcZGJYnIjSi6H75xkzZmW5O7w.woff2', './fonts/2sDcZGJYnIjSi6H75xkzaGW5.woff2', './fonts/2sDcZGJYnIjSi6H75xkzamW5O7w.woff2', './fonts/EJRMQh82XsIK-QFmqXk4zvLwFVya0ttF0Iiirw.woff2', './fonts/EJRMQh82XsIK-QFmqXk4zvLwFVya0ttH0Ig.woff2', './fonts/EJRMQh82XsIK-QFmqXk4zvLwFVya0ttJ0Iiirw.woff2', './fonts/EJRMQh82XsIK-QFmqXk4zvLwFVya0ttL0Iiirw.woff2', './fonts/j8_w6_fAw7jrcalD7oKYNX0QfAnPW77l4ajn.woff2', './fonts/j8_w6_fAw7jrcalD7oKYNX0QfAnPW7Dl4Q.woff2', './fonts/j8_w6_fAw7jrcalD7oKYNX0QfAnPW7Ll4ajn.woff2',
-  './img/orn/keter.webp', './img/orn/corner-l.webp', './img/orn/corner-r.webp',
+  './img/orn/corner-l.webp', './img/orn/corner-r.webp',
   './css/mobile.css',
   './js/board.js', './js/build.js', './js/mobile.js', './js/jewish.js', './js/prayers.js', './js/screens.js',
   './js/store.js', './js/defaults.js', './js/lib.js', './js/art.js', './js/scenes.js', './js/halacha-sa.js', './js/ann.js', './js/mishna.js', './js/holidays.js', './data/netz-chai.json',

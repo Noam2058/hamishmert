@@ -22,17 +22,15 @@
 
 /* ---------- כרטיסים ---------- */
 .v2 .grid, .v2 .hero { margin-inline: 58px; gap: 32px; }
-.v2 .grid > .card, .v2 .hero > .card { padding: 58px 38px 40px; }
+.v2 .grid > .card, .v2 .hero > .card { padding: 48px 38px 40px; }
 .v2 #stage.has-scene .card { background: linear-gradient(180deg, color-mix(in srgb, var(--parchment) 97%, transparent), color-mix(in srgb, var(--parchment-2) 97%, transparent)); }
 .v2 #stage.has-scene .card.mem, .v2 #stage.has-scene .ann.memorial { background: linear-gradient(180deg, rgba(35,40,58,.95), rgba(23,27,40,.95)); }
 
 /* פינות מצוירות (רימון, זית וזהב) */
 .v2 .card:not(.mem)::before { inset: 14px; opacity: 1;
   background: url("../img/orn/corner-l.webp") top left / 132px no-repeat, url("../img/orn/corner-r.webp") top right / 132px no-repeat; }
-/* כתר תורה בראש הכרטיס */
-.v2 .grid > .card:not(.mem)::after, .v2 .hero > .card::after, .v2 .halacha::after, .v2 .omer::after {
-  width: 216px; height: 88px; top: -46px; border-radius: 0; box-shadow: none;
-  background: url("../img/orn/keter.webp") center bottom / contain no-repeat; }
+/* בלי קישוט בראש הכרטיס (גם לא התגית מהעיצוב הקודם) */
+.v2 .card::after { display: none; }
 .v2 .card h3 { font-size: 50px; }
 
 /* שורה עם עמודה שלישית רחבה (הרבה שינויים בתפילה): משתמשים בכל הרוחב, כדי ששמות הזמנים לא יישברו */
@@ -60,8 +58,7 @@
 .v2 .netz .sub b { color: var(--gold-2); }
 
 /* ---------- מסך הברכה (ימי חול וחגים) ---------- */
-.v2 .welcome .w-frame { width: min(1340px, 100%); padding: 96px 80px 56px; gap: 20px; background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--field) 80%, transparent), color-mix(in srgb, var(--head-band) 93%, transparent)); }
-.v2 .w-frame::before { content: ""; position: absolute; top: -78px; left: 50%; width: 360px; height: 150px; transform: translateX(-50%); background: url("../img/orn/keter.webp") center bottom / contain no-repeat; }
+.v2 .welcome .w-frame { width: min(1340px, 100%); padding: 68px 80px 60px; gap: 20px; background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--field) 80%, transparent), color-mix(in srgb, var(--head-band) 93%, transparent)); }
 .v2 .w-c { width: 178px; height: 178px; background: url("../img/orn/corner-l.webp") top left / contain no-repeat; opacity: 1; }
 .v2 .w-title { font-size: 168px; text-wrap: balance; }
 .v2 .welcome .w-title.long { font-size: 150px; white-space: nowrap; }
@@ -85,9 +82,8 @@
 
 .v2 .ann-grid { margin-inline: 58px; padding-top: 14px; }
 .v2 .ann-grid:has(> :only-child) { margin-inline: 170px; }
-.v2 .ann-grid > .card.ann { overflow: visible; padding: 64px 44px 40px; }
-.v2 .ann-grid > .card.ann:not(.memorial)::after { content: ""; position: absolute; z-index: 2; top: -46px; left: 50%; width: 216px; height: 88px; transform: translateX(-50%); pointer-events: none; background: url("../img/orn/keter.webp") center bottom / contain no-repeat; }
-/* אבל ואזכרות – מאופק: בלי רימונים ובלי כתר, רק הנר */
+.v2 .ann-grid > .card.ann { overflow: visible; padding: 48px 44px 40px; }
+/* אבל ואזכרות – מאופק: בלי רימונים, רק הנר */
 .v2 #stage .ann.memorial::before, .v2 #stage .mem-card::before { background: none; }
 /* תשעה באב ויום הזיכרון: כל הלוח בלי עיטורים */
 .v2 #stage:is([data-holiday="tisha-bav"], [data-holiday="yom-hazikaron"]) :is(.card, .w-frame)::before,

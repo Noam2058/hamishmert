@@ -213,3 +213,16 @@
 
 /* תפילות החג: כותרת ביניים לליל החג וליום */
 .v2 .row.part { border-bottom: 0; padding-bottom: 0; } .v2 .row.part .k { color: var(--gold-2); font-family: var(--display); font-weight: 900; }
+.v2 .hol-grid.c1 { width: 1100px; margin-inline: auto; }
+.v2 .hol-grid.c2 { width: 1500px; margin-inline: auto; }
+/* הודעות: טקסט גדול, לקריאה מסוף האולם. הודעה ארוכה מוקטנת לבד (fitText) */
+.v2 .ann .t { font-size: 84px; } .v2 .ann .b { font-size: 56px; line-height: 1.38; }
+.v2 .ann.sz-s .t { font-size: 72px; } .v2 .ann.sz-s .b { font-size: 46px; }
+.v2 .ann.sz-l .t { font-size: 96px; } .v2 .ann.sz-l .b { font-size: 68px; }
+.v2 .ann.sz-xl .t { font-size: 108px; } .v2 .ann.sz-xl .b { font-size: 80px; }
+.v2 .ann:only-child .t { font-size: 116px; } .v2 .ann:only-child .b { font-size: 76px; max-width: 1420px; }
+.v2 .ann.sz-s:only-child .t { font-size: 92px; } .v2 .ann.sz-s:only-child .b { font-size: 58px; }
+.v2 .ann.sz-l:only-child .t { font-size: 128px; } .v2 .ann.sz-l:only-child .b { font-size: 88px; }
+.v2 .ann.sz-xl:only-child .t { font-size: 136px; } .v2 .ann.sz-xl:only-child .b { font-size: 100px; }
+.v2 .ann.memorial:only-child .t { font-size: 100px; } .v2 .ann.memorial:only-child .b { font-size: 64px; }
+.v2 .ann-grid { min-height: 0; grid-template-rows: minmax(0, 1fr); } .v2 .ann-grid > .card.ann > * { flex-shrink: 0; }

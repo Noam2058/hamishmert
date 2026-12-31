@@ -645,3 +645,4 @@ button.chip { border-radius: 999px; padding: 7px 13px; font-size: 14px; gap: 5px
   .hd-row.auto { padding-inline-end: 14px; gap: 8px; } button.hd-line { gap: 8px; }
 }
 .nav button { justify-content: flex-start; }
+.hd-ahead .fld { max-width: 340px; }

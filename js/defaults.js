@@ -5,7 +5,7 @@ export const SCREEN_TYPES = [
   ['prayers', 'זמני תפילות'],
   ['zmanim', 'זמני היום'],
   ['shabbat', 'שבת / חג'],
-  ['holidays', 'תפילות החג (שבוע לפני)'],
+  ['holidays', 'לוח תפילות החג'],
   ['molad', 'מולד (בשבוע של שבת מברכים)'],
   ['announcements', 'הודעות'],
   ['neshama', 'לעילוי נשמת'],

@@ -1,30 +1,9 @@
 // ממשק הגבאי – ניהול החגים: לוח שנה של חגים, ולכל חג עמוד עם ליל החג, היום, חול המועד וכו'.
-import { HOLIDAY_LABEL, holidayOccurrences } from './holidays.js';
+import { HOLIDAY_LABEL, holidayOccurrences, aheadDays } from './holidays.js';
+import { FAMILIES, inheritedRows } from './holiday-table.js';
 import { computeDay, renderHeb } from './jewish.js';
-import { prayersForDay, resolveTime, fmtItemMin, describeTime, hasTime } from './prayers.js';
+import { resolveTime, fmtItemMin, describeTime, hasTime } from './prayers.js';
 
-// [מפתח, שם, צבע, חלקים]. חלק = [מפתח החג, 'eve' ליל החג | 'day' היום, כותרת]. star = כדאי להגדיר לו תפילות
-const eve = (k, l) => [k, 'eve', l], day = (k, l) => [k, 'day', l];
-export const FAMILIES = [
-  { id: 'rh', label: 'ראש השנה', star: 1, parts: [day('erev-rh', 'ערב ראש השנה'), eve('rh1', 'ליל ראש השנה'), day('rh1', 'יום ראשון'), eve('rh2', 'ליל יום שני'), day('rh2', 'יום שני')] },
-  { id: 'gedalia', label: 'צום גדליה', parts: [day('gedalia', 'צום גדליה')] },
-  { id: 'yk', label: 'יום כיפור', star: 1, parts: [day('erev-yk', 'ערב יום כיפור'), eve('yk', 'ליל יום כיפור'), day('yk', 'יום כיפור')] },
-  { id: 'sukkot', label: 'סוכות', star: 1, parts: [day('erev-sukkot', 'ערב סוכות'), eve('sukkot1', 'ליל החג'), day('sukkot1', 'יום טוב'), day('chm-sukkot', 'חול המועד'), eve('hoshana', 'ליל הושענא רבה'), day('hoshana', 'הושענא רבה')] },
-  { id: 'shmini', label: 'שמחת תורה', star: 1, parts: [eve('shmini', 'ליל שמחת תורה'), day('shmini', 'שמחת תורה')] },
-  { id: 'chanuka', label: 'חנוכה', star: 1, parts: [day('chanuka', 'ימי החנוכה')] },
-  { id: 'asara', label: 'עשרה בטבת', parts: [day('asara', 'עשרה בטבת')] },
-  { id: 'tubishvat', label: 'ט״ו בשבט', parts: [day('tubishvat', 'ט״ו בשבט')] },
-  { id: 'purim', label: 'פורים', star: 1, parts: [day('esther', 'תענית אסתר'), eve('purim', 'ליל פורים'), day('purim', 'יום פורים'), day('shushan', 'שושן פורים')] },
-  { id: 'pesach', label: 'פסח', star: 1, parts: [day('erev-pesach', 'ערב פסח'), eve('pesach1', 'ליל הסדר'), day('pesach1', 'יום טוב ראשון'), day('chm-pesach', 'חול המועד'), eve('pesach7', 'ליל שביעי של פסח'), day('pesach7', 'שביעי של פסח')] },
-  { id: 'shoah', label: 'יום השואה', parts: [eve('shoah', 'ערב יום השואה'), day('shoah', 'יום השואה')] },
-  { id: 'zikaron', label: 'יום הזיכרון', parts: [eve('zikaron', 'ערב יום הזיכרון'), day('zikaron', 'יום הזיכרון')] },
-  { id: 'atzmaut', label: 'יום העצמאות', star: 1, parts: [eve('atzmaut', 'ליל יום העצמאות'), day('atzmaut', 'יום העצמאות')] },
-  { id: 'lag', label: 'ל״ג בעומר', parts: [eve('lag', 'ליל ל״ג בעומר'), day('lag', 'ל״ג בעומר')] },
-  { id: 'yerushalayim', label: 'יום ירושלים', parts: [eve('yerushalayim', 'ליל יום ירושלים'), day('yerushalayim', 'יום ירושלים')] },
-  { id: 'shavuot', label: 'שבועות', star: 1, parts: [day('erev-shavuot', 'ערב שבועות'), eve('shavuot', 'ליל שבועות'), day('shavuot', 'שבועות')] },
-  { id: 'tammuz', label: 'י״ז בתמוז', parts: [day('tammuz', 'צום י״ז בתמוז')] },
-  { id: '9av', label: 'תשעה באב', star: 1, parts: [day('erev-9av', 'ערב תשעה באב'), eve('9av', 'ליל תשעה באב'), day('9av', 'תשעה באב')] },
-];
 // הצעות: רק שמות. את השעה קובע הגבאי. (*) = לא מוצע כשהיום חל בשבת
 const FAST = ['סליחות', 'שחרית', 'מנחה', 'ערבית'];
 const SUGGEST = {
@@ -80,6 +59,15 @@ export function renderHolidays(api, target = null, itemId = null) {
   const again = () => { api.updateCounts(); renderHolidays(api); };
   const change = () => { api.setDirty(); };
 
+  // ---------- כמה ימים לפני החג להציג ----------
+  const AHEAD = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30];
+  const nDays = (n) => (n === 1 ? 'יום אחד לפני' : n === 2 ? 'יומיים לפני' : n === 7 ? 'שבוע לפני (7 ימים)' : n === 14 ? 'שבועיים לפני (14 ימים)' : n > 10 ? `${n} יום לפני` : `${n} ימים לפני`);
+  const general = plan.ahead ?? 7;
+  const aheadOpts = (cur) => `${AHEAD.map((n) => `<option value="${n}" ${cur === n ? 'selected' : ''}>${nDays(n)}</option>`).join('')}<option value="0" ${cur === 0 ? 'selected' : ''}>רק בחג עצמו</option>`;
+  const slide = (DATA.display?.screens || []).find((x) => x.type === 'holidays');
+  const slideOff = slide && !slide.enabled ? '<div class="hd-tip">השקופית "לוח תפילות החג" כבויה, ולכן תפילות החג יוצגו רק ביום עצמו, בתוך הלוח הרגיל. <button class="btn sm primary" data-slideon>הפעל אותה</button></div>' : '';
+  const bindSlide = (panel) => panel.querySelector('[data-slideon]')?.addEventListener('click', () => { slide.enabled = true; change(); renderHolidays(api); });
+
   // ---------- לוח השנה ----------
   if (!view.fam) {
     const cards = FAMILIES.map((f) => ({ f, w: when(f), st: status(f) })).filter((x) => x.w).sort((a, b) => a.w.start - b.w.start);
@@ -90,11 +78,15 @@ export function renderHolidays(api, target = null, itemId = null) {
       <div class="page-head"><div><h1>חגים ומועדים</h1><p>כל חגי השנה לפי הסדר. לוחצים על חג, ורואים את כל התפילות שלו במקום אחד – ליל החג, היום, חול המועד.</p></div></div>
       ${orphan.length ? `<div class="hd-tip">${orphan.length} תפילות חג בלי חג – <button class="btn sm" data-orphan>למחוק אותן</button></div>` : ''}
       <div class="hd-sum">${todo ? `<b>${todo}</b> חגים עוד מחכים להגדרה. הקרוב: <b>${esc(cards.find((c) => c.st === 'none' || c.st === 'part').f.label)}</b>` : 'כל החגים מוגדרים'}</div>
+      <section class="card hd-ahead"><label class="fld"><span>מתי להתחיל להציג את זמני החג בלוח</span><select data-ahead>${aheadOpts(general)}</select></label>
+        <p class="note">חל על כל החגים. בתוך כל חג אפשר לקבוע אחרת.</p>${slideOff}</section>
       <div class="hd-grid">${cards.map(({ f, w, st }) => { const n = inDays(w.start), c = famItems(f).length; return `<button class="hd-card s-${st}" data-fam="${f.id}">
         <span class="hd-when">${n <= 0 ? 'עכשיו' : n === 1 ? 'מחר' : `בעוד ${n} ימים`}</span><b>${esc(f.label)}</b>
         <span class="hd-date">${w.end - w.start > 40000000 ? `${dm(w.start)} – ${dm(w.end)}` : `יום ${DOW[w.start.getDay()]} ${dm(w.start)}`}</span>
-        <span class="hd-foot"><span class="badge ${ST[st][0]}">${ST[st][1]}</span>${c ? `<small>${c} תפילות</small>` : ''}</span></button>`; }).join('')}</div>`;
+        <span class="hd-foot"><span class="badge ${ST[st][0]}">${ST[st][1]}</span>${c ? `<small>${c} תפילות</small>` : ''}</span>${plan.aheadBy?.[f.parts[0][0]] != null ? `<small>${plan.aheadBy[f.parts[0][0]] ? `מוצג ${nDays(plan.aheadBy[f.parts[0][0]])}` : 'מוצג רק בחג עצמו'}</small>` : ''}</button>`; }).join('')}</div>`;
     panel.querySelectorAll('[data-fam]').forEach((b) => b.onclick = () => { view.fam = b.dataset.fam; view.pv = null; renderHolidays(api); scrollTo({ top: 0 }); });
+    bindSlide(panel);
+    panel.querySelector('[data-ahead]').addEventListener('change', (e) => { plan.ahead = +e.target.value; change(); renderHolidays(api); });
     panel.querySelector('[data-orphan]')?.addEventListener('click', () => { DATA.prayers = list.filter((p) => !orphan.includes(p)); change(); again(); });
     return;
   }
@@ -113,11 +105,9 @@ export function renderHolidays(api, target = null, itemId = null) {
     const names = new Set(own.filter((p) => hasTime(p.time)).map((p) => (p.name || '').trim()));
     let auto = [];
     if (cd) {
-      const clean = { ...DATA, prayers: list.filter((p) => p.schedule !== 'holiday'), holidayPlan: null };
-      const night = (r) => /ערבית|קבלת שבת/.test(r.name) || (r.min != null && cd.zmanim?.sunset && r.min >= cd.zmanim.sunset.getHours() * 60 + cd.zmanim.sunset.getMinutes());
       const eveNext = fam.parts.some(([k2, p2]) => p2 === 'eve' && plus(run(k2, from)[0]?.date || 0, -1).toDateString() === date.toDateString());
-      try { auto = prayersForDay(cd, clean, s).filter((r) => (part === 'eve' ? night(r) : !(eveNext && night(r)))); } catch { /* */ }
-      auto = auto.map((r) => { const src = list.find((p) => p.id === r.id); return { ...r, src, off: hidden.includes(r.name.trim()), from: { weekday: 'מימות החול', friday: 'מערב שבת', shabbat: 'מלוח השבת', 'rosh-chodesh': 'מראש חודש', yomtov: 'מ"כל יום טוב"', 'erev-yomtov': 'מ"כל ערב חג"', 'chol-hamoed': 'מ"כל חול המועד"', fast: 'מ"כל תענית"' }[src?.schedule] || 'אוטומטי' }; }).filter((r) => !names.has(r.name.trim()));
+      auto = inheritedRows(DATA, s, cd, part, eveNext);
+      auto = auto.map((r) => { const src = list.find((p) => p.id === r.id); return { ...r, src, off: hidden.includes(r.name.trim()), from: { weekday: 'מימות החול', friday: 'מערב שבת', shabbat: 'מלוח השבת', 'rosh-chodesh': 'מראש חודש', yomtov: 'מ"כל יום טוב"', 'erev-yomtov': 'מ"כל ערב חג"', 'chol-hamoed': 'מ"כל חול המועד"', fast: 'מ"כל תענית"' }[src?.schedule] || 'אוטומטי' }; }).filter((r) => !names.has(r.name.trim()) && !own.some((p) => p.replaces === r.name.trim()));
     }
     const ctx = cd ? { candles: cd.shabbat.candles, havdalah: cd.shabbat.havdalah } : {};
     const rows = own.map((p) => { let min = null; if (hasTime(p.time)) { try { min = resolveTime(p.time, date, s, ctx); } catch { /* */ } } return { own: p, min, time: hasTime(p.time) ? fmtItemMin(min, p.time, s) : '' }; });
@@ -150,7 +140,7 @@ export function renderHolidays(api, target = null, itemId = null) {
       ${sec.misplaced.length ? `<div class="hd-tip">נראה ש<b>${sec.misplaced.map((p) => esc(p.name)).join('</b> ו<b>')}</b> ${sec.misplaced.length > 1 ? 'שייכות' : 'שייכת'} לליל החג ולא ליום. <button class="btn sm primary" data-fix="${i}">העבר לליל החג</button></div>` : ''}
       <div class="hd-rows">${all.map((r) => r.kind === 'own'
     ? `<div class="hd-row own${r.time ? '' : ' miss'}${view.open.has(r.own.id) ? ' open' : ''}"><button class="hd-line" data-open="${r.own.id}" aria-expanded="${view.open.has(r.own.id)}"><span class="nm">${esc(r.own.name) || '<i>בלי שם</i>'}${r.own.hdays?.length ? ` <small>רק ב${r.own.hdays.map((n) => sec.days[n - 1]).filter(Boolean).map((o) => esc(renderHeb(o.hd).split(' ')[0])).join(', ')}</small>` : r.own.note ? ` <small>${esc(r.own.note)}</small>` : ''}</span><b class="tm">${r.time || 'קבע שעה'}</b><span class="chev">${icon('chev')}</span></button>${view.open.has(r.own.id) ? editor(r.own, sec) : ''}</div>`
-    : `<div class="hd-row auto${r.off ? ' off' : ''}"><span class="nm">${esc(r.name)} <small>${r.off ? 'מוסתרת בחג הזה' : esc(r.from)}</small></span><span class="hd-act">${r.off ? `<button class="sm" data-show="${esc(r.name)}">החזר</button>` : `<button class="sm" data-own="${esc(r.id)}">שנה</button><button class="sm" data-hide="${esc(r.name)}">הסתר</button>`}</span><b class="tm">${esc(r.time)}</b></div>`).join('') || '<div class="hd-none">אין כאן תפילות עדיין.</div>'}</div>
+    : `<div class="hd-row auto${r.off ? ' off' : ''}"><span class="nm">${esc(r.label)} <small>${r.off ? 'מוסתרת בחג הזה' : esc(r.from)}</small></span><span class="hd-act">${r.off ? `<button class="sm" data-show="${esc(r.name)}">החזר</button>` : `<button class="sm" data-own="${esc(r.id)}" data-label="${esc(r.label)}">שנה</button><button class="sm" data-hide="${esc(r.name)}">הסתר</button>`}</span><b class="tm">${esc(r.time)}</b></div>`).join('') || '<div class="hd-none">אין כאן תפילות עדיין.</div>'}</div>
       ${sec.sug.length ? `<div class="hd-sug"><span>הוספה מהירה:</span>${sec.sug.map((n) => `<button class="chip" data-sug="${esc(n)}">${icon('plus')}${esc(n)}</button>`).join('')}</div>` : ''}
       <div class="hd-tools"><button class="btn sm" data-new>${icon('plus')}תפילה אחרת</button>
         ${others.length || far.length ? `<label class="hd-copy">${icon('copy')}<select data-copy aria-label="העתק תפילות מיום אחר"><option value="">העתק תפילות מ…</option>${others.map(([x]) => `<option value="${x.key}|${x.part}">${esc(x.label)}</option>`).join('')}${far.map(([f, k, p, l]) => `<option value="${k}|${p}">${esc(f.parts.length > 1 ? `${f.label}: ${l}` : l)}</option>`).join('')}</select></label>` : ''}</div>
@@ -160,13 +150,19 @@ export function renderHolidays(api, target = null, itemId = null) {
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const mainDay = sections.find((x) => x.part === 'day' && !x.key.startsWith('erev') && x.key !== 'esther') || sections[0];
   const eveSec = sections.find((x) => x.part === 'eve');
-  const PV = [['holidays', 'שקופית "תפילות החג"', `${iso(plus(mainDay.date, -2))}T10:00`], ...(eveSec ? [['prayers', `לוח התפילות – ${eveSec.label}`, `${iso(eveSec.date)}T12:00`]] : []), ['prayers', `לוח התפילות – ${mainDay.label}`, `${iso(mainDay.date)}T05:00`], ['greeting', 'מסך הברכה', `${iso(mainDay.date)}T10:00`]];
+  const famKeys = [...new Set(fam.parts.map((p) => p[0]))], hasRows = sections.some((x) => x.rows.some((r) => r.time)), ownAhead = plan.aheadBy?.[famKeys[0]], ahead = aheadDays(DATA, famKeys[0]);
+  // השקופית נספרת מהיום הראשון בחג שיש בו תפילות
+  const firstSec = sections.find((x) => x.rows.some((r) => r.time));
+  const showFrom = firstSec && ahead ? plus(firstSec.days[0].date, -ahead) : null;
+  const PV = [...(hasRows ? [['holidays', 'לוח תפילות החג', `${iso(ahead ? plus(firstSec.date, -1) : firstSec.date)}T${ahead ? '10:00' : '05:00'}`]] : []), ...(eveSec ? [['prayers', `הלוח הרגיל – ${eveSec.label}`, `${iso(eveSec.date)}T12:00`]] : []), ['prayers', `הלוח הרגיל – ${mainDay.label}`, `${iso(mainDay.date)}T05:00`], ['greeting', 'מסך הברכה', `${iso(mainDay.date)}T10:00`]];
   const panel = api.freshPanel();
   panel.innerHTML = `
     <div class="hd-back"><button class="btn sm" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>כל החגים</button></div>
     <div class="page-head"><div><h1>${esc(fam.label)} <span class="badge ${ST[st][0]}">${ST[st][1]}</span></h1>
       <p>${inDays(w.start) <= 0 ? 'עכשיו' : `בעוד ${inDays(w.start)} ימים`} · מה שבצבע רגיל הוגדר לחג הזה. מה שבאפור מגיע אוטומטית מהלוח הרגיל, ואפשר לשנות או להסתיר אותו רק כאן.</p></div>
       <div class="head-btns">${!famItems(fam).length ? (plan.ok.includes(fam.id) ? '' : `<button class="btn" data-plain>בסדר, כמו יום רגיל</button>`) : ''}<button class="btn primary" data-pv>${icon('display')}איך זה ייראה בלוח</button></div></div>
+    <section class="card hd-ahead"><label class="fld"><span>מתי להתחיל להציג בלוח את זמני ${esc(fam.label)}</span><select data-ahead><option value="">כמו בכל החגים: ${general ? nDays(general) : 'רק בחג עצמו'}</option>${aheadOpts(ownAhead)}</select></label>
+      <p class="note">${!ahead ? 'הזמנים יוצגו רק בחג עצמו.' : showFrom ? (showFrom <= t0 ? 'הזמנים כבר מוצגים בלוח.' : `הזמנים יופיעו בלוח החל מיום ${DOW[showFrom.getDay()]}, ${dm(showFrom)}.`) : 'אחרי שתקבע שעות לתפילות, הן יוצגו לפי הבחירה הזו.'}</p>${slideOff}</section>
     ${view.pv != null ? `<section class="card hd-pv"><h2>${icon('display')}כך זה ייראה <small>כולל שינויים שעוד לא נשמרו</small></h2><div class="hd-tabs">${PV.map(([, l], i) => `<button class="chip${i === view.pv ? ' on' : ''}" data-pvi="${i}">${esc(l)}</button>`).join('')}</div><div class="preview"><iframe title="תצוגה מקדימה" tabindex="-1"></iframe></div></section>` : ''}
     ${sections.map(secHtml).join('')}`;
 
@@ -174,6 +170,8 @@ export function renderHolidays(api, target = null, itemId = null) {
   const secOf = (el) => sections[+el.closest('[data-sec]').dataset.sec];
   const on = (sel, fn) => panel.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
   const add = (sec, base) => { const it = { id: api.uid(), name: '', schedule: 'holiday', holiday: sec.key, ...(sec.part === 'eve' ? { eve: true } : {}), time: { type: 'fixed', value: '' }, ...base }; list.push(it); plan.ok = plan.ok.filter((x) => x !== fam.id); change(); return it; };
+  const hide = (k, n) => { const l = (plan.hide[k] ||= []); if (!l.includes(n.trim())) l.push(n.trim()); };
+  const unhide = (k, n) => { plan.hide[k] = (plan.hide[k] || []).filter((x) => x !== n.trim()); if (!plan.hide[k].length) delete plan.hide[k]; };
   const flip = (p, toEve) => { if (toEve) { p.eve = true; p.name = p.name.replace(/\s*\(ערב [^)]*\)/, ''); } else delete p.eve; };
 
   if (view.pv != null) {
@@ -182,6 +180,13 @@ export function renderHolidays(api, target = null, itemId = null) {
     f.src = `index.html${q ? `${q}&` : '?'}preview&draft&screens=${scr}&date=${date}`;
     const fit = () => { f.style.transform = `scale(${box.clientWidth / 1920})`; }; fit(); new ResizeObserver(fit).observe(box);
   }
+  bindSlide(panel);
+  panel.querySelector('[data-ahead]').addEventListener('change', (e) => {
+    const v = e.target.value; plan.aheadBy ||= {};
+    for (const k of famKeys) { if (v === '') delete plan.aheadBy[k]; else plan.aheadBy[k] = +v; }
+    if (view.pv != null) view.pv = 0;
+    change(); renderHolidays(api);
+  });
   on('[data-back]', () => { view.fam = null; view.pv = null; renderHolidays(api); scrollTo({ top: 0 }); });
   on('[data-pv]', () => { view.pv = view.pv == null ? 0 : null; renderHolidays(api); if (view.pv != null) document.querySelector('.hd-pv')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   on('[data-pvi]', (b) => { view.pv = +b.dataset.pvi; renderHolidays(api); });
@@ -189,16 +194,16 @@ export function renderHolidays(api, target = null, itemId = null) {
   on('[data-open]', (b) => { const id = b.dataset.open; if (view.open.has(id)) view.open.delete(id); else view.open.add(id); renderHolidays(api); });
   on('[data-sug]', (b) => { const it = add(secOf(b), { name: b.dataset.sug }); view.open.clear(); view.open.add(it.id); again(); focusTime(it.id); });
   on('[data-new]', (b) => { const it = add(secOf(b), {}); view.open.clear(); view.open.add(it.id); again(); document.querySelector(`[data-edit="${it.id}"] input[data-k="name"]`)?.focus(); });
-  on('[data-own]', (b) => { const src = find(b.dataset.own); const it = add(secOf(b), { name: src.name, note: src.note || '', time: structuredClone(src.time) }); view.open.clear(); view.open.add(it.id); again(); focusTime(it.id); });
-  on('[data-hide]', (b) => { const k = secOf(b).hk; (plan.hide[k] ||= []).push(b.dataset.hide.trim()); change(); again(); });
-  on('[data-show]', (b) => { const k = secOf(b).hk; plan.hide[k] = (plan.hide[k] || []).filter((n) => n !== b.dataset.show.trim()); if (!plan.hide[k].length) delete plan.hide[k]; change(); again(); });
+  on('[data-own]', (b) => { const src = find(b.dataset.own); const it = add(secOf(b), { name: b.dataset.label, note: src.note || '', time: structuredClone(src.time), replaces: src.name.trim() }); hide(secOf(b).hk, src.name); view.open.clear(); view.open.add(it.id); again(); focusTime(it.id); });
+  on('[data-hide]', (b) => { hide(secOf(b).hk, b.dataset.hide); change(); again(); });
+  on('[data-show]', (b) => { unhide(secOf(b).hk, b.dataset.show); change(); again(); });
   on('[data-flip]', (b) => { const p = find(b.dataset.flip); flip(p, !p.eve); change(); again(); });
   on('[data-fix]', (b) => { sections[+b.dataset.fix].misplaced.forEach((p) => flip(p, true)); change(); again(); api.flash('הועבר לליל החג'); });
-  on('[data-del]', (b) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'בטוח? לחץ שוב'; return; } list.splice(list.findIndex((p) => p.id === b.dataset.del), 1); change(); again(); });
+  on('[data-del]', (b) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'בטוח? לחץ שוב'; return; } const p = find(b.dataset.del); if (p.replaces) unhide(secOf(b).hk, p.replaces); list.splice(list.indexOf(p), 1); change(); again(); });
   panel.querySelectorAll('[data-copy]').forEach((sel) => sel.addEventListener('change', () => {
     const [k, p] = sel.value.split('|'), sec = secOf(sel), have = new Set(sec.own.map((x) => (x.name || '').trim()));
     const src = mine(k, p).filter((x) => !have.has((x.name || '').trim()));
-    src.forEach((x) => { const c = structuredClone(x); delete c.id; delete c.holiday; delete c.eve; delete c.hdays; add(sec, c); });
+    src.forEach((x) => { const c = structuredClone(x); delete c.id; delete c.holiday; delete c.eve; delete c.hdays; delete c.replaces; add(sec, c); });
     again(); api.flash(src.length ? `הועתקו ${src.length} תפילות` : 'אין מה להעתיק – התפילות כבר כאן');
   }));
   panel.querySelectorAll('.hd-edit').forEach((ed) => {

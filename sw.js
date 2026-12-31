@@ -1,5 +1,5 @@
 // Service Worker: שומר את קוד הלוח, הספריות והגופנים כדי שהלוח יעבוד גם בלי אינטרנט.
-const VERSION = 'shulboard-v21';
+const VERSION = 'shulboard-v22';
 // ציורי הרקע והעיטורים: מהמטמון קודם, ונשמרים גם בין גרסאות – כדי לא להוריד אותם שוב דרך ראוטר ה-SIM.
 // מחליפים ציור? מעלים את המספר כאן.
 const IMG_CACHE = 'shulboard-img-2';
@@ -13,7 +13,7 @@ const SHELL = [
   './img/orn/corner-l.webp', './img/orn/corner-r.webp', './img/orn/candles.webp', './img/orn/havdalah.webp', './img/orn/scroll.webp', './img/orn/book.webp', './img/orn/ner.webp', './img/orn/cake.webp', './img/orn/finial.webp', './img/orn/bar.webp', './img/orn/cloth.webp', './img/orn/plate.webp', './img/orn/divider.webp', './img/orn/chanukiah.webp', './img/orn/candle.webp',
   './css/mobile.css',
   './js/board.js', './js/build.js', './js/mobile.js', './js/jewish.js', './js/prayers.js', './js/screens.js',
-  './js/store.js', './js/defaults.js', './js/lib.js', './js/art.js', './js/scenes.js', './js/halacha-sa.js', './js/ann.js', './js/mishna.js', './js/holidays.js', './data/netz-chai.json',
+  './js/store.js', './js/defaults.js', './js/lib.js', './js/art.js', './js/scenes.js', './js/halacha-sa.js', './js/ann.js', './js/mishna.js', './js/holidays.js', './js/holiday-table.js', './data/netz-chai.json',
   './vendor/hebcal.js', './vendor/supabase.js',
 ];
 

@@ -4,7 +4,6 @@ import { zmanimFor, moladInfo, computeDay, minToHhmm, fmtTime, minutesOf, ZMAN_L
 import { HDate } from './lib.js';
 import { daysLabel, resolveTime } from './prayers.js';
 import { cachedMishna } from './mishna.js';
-import { upcomingHolidaySchedules } from './holidays.js';
 import { greetingArt } from './art.js';
 import { annActive, annBody, annClasses, annBig, annStyle } from './ann.js';
 
@@ -425,7 +424,8 @@ export const SCREENS = {
     // עמודת "היום" – רק כשהיום מיוחד, לוח התפילות שלו באמת שונה מהרגיל, והיום עוד לא נגמר (צאת הכוכבים)
     const sig = (l) => (l || []).map((p) => `${p.name}|${p.time}`).join(';');
     const special = !day.night && ['yomtov', 'fast', 'chol-hamoed', 'rosh-chodesh', 'erev-yomtov', 'chanuka'].some((t) => day.tags.includes(t))
-      && sig(prayersToday) !== sig(ctx.prayersRegular);
+      && sig(prayersToday) !== sig(ctx.prayersRegular)
+      && !ctx.holidayTables?.some((t) => t.sections.some((x) => x.today)); // היום בחג יש לוח משלו
     const cols = [];
     const weight = (l) => l.reduce((a, p) => a + 1 + (p.note ? 0.45 : 0) + (p.name.length > 16 ? 0.35 : 0), 0);
     if (special) cols.push({ w: weight(prayersToday), html: `<section class="card"><h3>היום <span class="tag">${esc(dayLabelForSchedule(day))}</span></h3>${prayerRows(prayersToday, nowMin)}</section>` });
@@ -497,23 +497,30 @@ export const SCREENS = {
       </div>`;
   },
 
+  // לוח תפילות נפרד לכל חג: עמודה לערב החג, לליל החג וליום
   holidays(ctx) {
-    const groups = upcomingHolidaySchedules(ctx.data, ctx.s, ctx.now, 7);
-    if (!groups.length) return null;
-    const todayStr = ctx.day.civil.toDateString();
-    const card = (g) => {
-      const isToday = g.dates.some((d) => d.toDateString() === todayStr);
-      const days = Math.round((g.dates[0] - new Date(ctx.day.civil.getFullYear(), ctx.day.civil.getMonth(), ctx.day.civil.getDate(), 12)) / 86400000);
-      const when = isToday ? 'היום' : days === 1 ? 'מחר' : `בעוד ${days} ימים`;
-      return `<section class="card hol"><h3>${esc(g.label)}</h3><div class="hol-when"><span class="pillw${isToday ? ' now' : ''}">${when}</span> ${esc(g.heb)}</div>
-        <div class="rows${g.rows.length > 6 ? ' compact' : ''}">${g.rows.map((r, i) => `${g.rows.some((x) => x.eve) && (!i || r.eve !== g.rows[i - 1].eve) ? `<div class="row part"><div class="k">${r.eve ? `ליל ${esc(g.label)}` : 'ביום'}</div><div class="v"></div></div>` : ''}<div class="row"><div class="k">${esc(r.name)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</div><div class="v">${esc(r.time)}</div></div>`).join('')}</div></section>`;
-    };
+    const tables = ctx.holidayTables || [];
+    if (!tables.length) return null;
+    const nowMin = minutesOf(ctx.now, ctx.s.tz), DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
     const slides = [];
-    for (let i = 0; i < groups.length; i += 3) {
-      const chunk = groups.slice(i, i + 3);
-      slides.push(`${title('תפילות החג')}<div class="grid hol-grid" style="grid-template-columns:repeat(${chunk.length},1fr)">${chunk.map(card).join('')}</div>`);
+    for (const t of tables) {
+      const cards = [];
+      for (const x of t.sections) {
+        const when = x.multi ? esc(x.heb) : `יום ${DOW[x.date.getDay()]}${x.eve ? ' בערב' : ''} · ${esc(x.heb)}`;
+        // רשימה ארוכה (יום כיפור) מתחלקת לשני כרטיסים, כדי שהאותיות יישארו גדולות
+        const per = x.rows.length > 8 ? Math.ceil(x.rows.length / 2) : 8;
+        for (let i = 0; i < x.rows.length; i += per) cards.push(`<section class="card hol"><h3>${esc(x.label)}${i ? ' <span class="tag">המשך</span>' : ''}</h3>
+          <div class="hol-when">${x.today ? `<span class="pillw now">${x.eve ? 'הערב' : 'היום'}</span> ` : ''}${when}</div>${prayerRows(x.rows.slice(i, i + per), x.today ? nowMin : null, x.today && x.rows.findIndex((r) => r.min != null && r.min >= nowMin - 5) >= i, per > 6)}</section>`);
+      }
+      const n = t.days <= 0 ? '' : t.days === 1 ? 'מחר' : t.days === 2 ? 'בעוד יומיים' : `בעוד ${t.days} ימים`;
+      // עד 3 כרטיסים בשקופית; 4 מתחלקים 2+2
+      const size = cards.length === 4 ? 2 : 3;
+      for (let i = 0; i < cards.length; i += size) {
+        const c = cards.slice(i, i + size);
+        slides.push({ key: `${t.id}-${i}`, html: `${title(`לוח תפילות ${t.label}${n ? ` · ${n}` : ''}`)}<div class="grid hol-grid c${c.length}" style="grid-template-columns:repeat(${c.length},1fr)">${c.join('')}</div>` });
+      }
     }
-    return slides.length === 1 ? slides[0] : slides;
+    return slides;
   },
 
   neshama(ctx) {

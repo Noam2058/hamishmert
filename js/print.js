@@ -3,7 +3,7 @@ import { load } from './store.js';
 import { computeDay, zmanimFor, fmtTime, ZMANIM, ZMAN_LABEL, renderHeb, moladInfo, minToHhmm, zmanRound } from './jewish.js';
 import { weeklyPrayers, prayersForDay, resolveTime, daysLabel, describeTime } from './prayers.js';
 import { annActive, annBody } from './ann.js';
-import { upcomingHolidaySchedules } from './holidays.js';
+import { holidayTables } from './holiday-table.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,7 +31,7 @@ function render() {
   const base = wTop || shift ? sunday : new Date(Math.max(now, sunday));
   const day = computeDay(base, s);
   const sh = day.shabbat;
-  const weekly = weeklyPrayers(day, DATA, s, true);
+  const weekly = weeklyPrayers(day, { ...DATA, prayers: (DATA.prayers || []).filter((p) => p.schedule !== 'holiday') }, s, true); // תפילות החג מודפסות בלוח נפרד
   const isShabbat = sh.candlesDate && sh.candlesDate.getDay() === 5;
   const days = Array.from({ length: 7 }, (_, i) => new Date(sundayT.getTime() + i * 86400000));
   const dayInfo = days.map((d) => ({ d, cd: computeDay(d, s), z: zmanimFor(d, s) }));
@@ -66,7 +66,7 @@ function render() {
     return { ...l, timeStr: min == null ? '' : minToHhmm(min), days: daysLabel(l.weekdays) };
   });
   const anns = $('#opt-anns').checked ? (DATA.announcements || []).filter((a) => (a.title || a.body) && [...days, ...(split ? Array.from({ length: 7 }, (_, i) => new Date(sunday.getTime() + i * 86400000)) : [])].some((d) => annActive(a, iso(d), computeDay(d, s).hd))) : [];
-  let hols = []; try { hols = upcomingHolidaySchedules(DATA, s, base, 7); } catch {}
+  let hols = []; try { hols = holidayTables(DATA, s, base).flatMap((t) => t.sections).slice(0, 6); } catch {}
   let molad = null; if (sh.mevarchim?.length && sh.date) { try { molad = moladInfo(sh.date); } catch {} }
   const mUrl = new URL('m.html', location.href).href.replace(/\?.*$/, '');
 
@@ -93,7 +93,7 @@ function render() {
 
     ${molad ? `<section class="box molad"><h3>שבת מברכים – חודש ${esc(molad.month)}</h3><p>המולד: ${esc(molad.dayFull)}, ${esc(molad.time)}${molad.chalakim ? ` ו־${esc(molad.chalakimHe)} חלקים` : ''} (שעון ירושלים) · ראש חודש: ${molad.rc.map((r) => `${esc(r.dayFull)} ${esc(r.heb)}`).join(' ו')}</p></section>` : ''}
 
-    ${hols.length ? `<div class="cols3">${hols.slice(0, 3).map((g) => `<section class="box"><h3>${esc(g.label)} <span class="sub">${esc(g.heb)}</span></h3><table class="pt">${g.rows.map((r) => prow({ ...r, note: [r.eve && 'בליל החג', r.note].filter(Boolean).join(' · ') })).join('')}</table></section>`).join('')}</div>` : ''}
+    ${hols.length ? `<div class="cols3">${hols.map((g) => `<section class="box"><h3>${esc(g.label)} <span class="sub">${esc(g.heb)}</span></h3><table class="pt">${g.rows.map(prow).join('')}</table></section>`).join('')}</div>` : ''}
 
     ${$('#opt-zmanim').checked ? `<section class="box"><h3>${vcols.length ? 'תפילות וזמני היום – לפי יום' : 'זמני היום'}${split ? ' · השבוע הבא' : ''}</h3><table class="zt"><thead><tr><th></th>${vcols.map((n) => `<th class="pr">${esc(n)}</th>`).join('')}${zkeysShown.map((k) => `<th>${esc(ZMAN_LABEL[k])}</th>`).join('')}</tr></thead><tbody>
       ${dayInfo.map(({ d, cd, z }, i) => `<tr${d.getDay() === 6 ? ' class="sat"' : ''}><th>${esc(DAYS[d.getDay()])}${split && d.getDay() === 6 && cd.shabbat?.parsha ? ` <span class="pn">(${esc(cd.shabbat.parsha)})</span>` : ''}<small>${esc(renderHeb(cd.hd).replace(/ תש\S+$/, ''))} · <bdi dir="ltr">${civ(d)}</bdi></small></th>${vcols.map((n) => `<td class="pr">${ss(esc(perDay[i].find((p) => p.name === n)?.time || '—'))}</td>`).join('')}${zkeysShown.map((k) => `<td>${ss(fmtTime(z[k], s.tz, zmanRound(k, s)))}</td>`).join('')}</tr>`).join('')}

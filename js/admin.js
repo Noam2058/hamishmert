@@ -6,7 +6,8 @@ import { ZMANIM, HEB_MONTHS, computeDay, minToHhmm, fmtTime, yahrzeitIn, birthda
 import { refForDate, heNum, DEFAULT_START } from './halacha-sa.js';
 import { SCENE_CHOICES } from './scenes.js';
 import { HOLIDAY_DAYS, HOLIDAY_LABEL, nextOccurrence, holidayOccurrences } from './holidays.js';
-import { renderHolidays, FAMILIES } from './holidays-admin.js';
+import { renderHolidays } from './holidays-admin.js';
+import { FAMILIES } from './holiday-table.js';
 import { annActive, annWhen, annBody, annClasses, annStyle, ANN_DEFAULT_FMT, ANN_SIZES, ANN_FONTS, ANN_BGS, ANN_COLORS } from './ann.js';
 
 const $ = (s) => document.querySelector(s);

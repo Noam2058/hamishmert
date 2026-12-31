@@ -7,7 +7,7 @@ import { cachedHalacha, prefetchHalachot, DEFAULT_START } from './halacha-sa.js'
 import { sceneForSlide, renderScene } from './scenes.js';
 import { annActive, annBody, annClasses, annStyle } from './ann.js';
 import { cachedMishna, prefetchMishna } from './mishna.js';
-import { upcomingHolidaySchedules } from './holidays.js';
+import { holidayTables } from './holiday-table.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (s) => document.querySelector(s);
@@ -111,7 +111,7 @@ function render() {
   const lessonsToday = (DATA.lessons || []).filter((l) => !l.weekdays?.length || l.weekdays.includes(day.civil.getDay()));
   const lessons = (DATA.lessons || []).map((l) => { const m = resolveTime(l.time, day.civil, s, lctx); return { ...l, timeStr: m == null ? '' : minToHhmm(m) }; });
   const anns = (DATA.announcements || []).filter((a) => annActive(a, iso, day.hd) && (a.title || a.body));
-  let hols = []; try { hols = upcomingHolidaySchedules(DATA, s, now, 7); } catch { /* */ }
+  let hols = []; try { hols = holidayTables(DATA, s, day.civil); } catch { /* */ }
   const deds = DATA.display.screens.some((x) => x.type === 'neshama' && x.enabled) ? (DATA.dedications || []).filter((a) => annActive(a, iso, day.hd) && (a.title || a.body)) : [];
   const slides = (DATA.slides || []).filter((x) => x.url && x.enabled !== false && (!x.from || x.from <= iso) && (!x.to || x.to >= iso));
   const mem = inHebrewRange(DATA.memorials || [], day.hd, day.hd.add(7), yahrzeitIn);
@@ -147,7 +147,7 @@ function render() {
         <a class="btn wa" id="wa-shabbat" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shabbatText(s, sh, weekly, isShabbat))}">${icon('whatsapp')}שלח את זמני השבת בוואטסאפ</a>
       </section>`,
     hol: `${hols.length ? `<section class="card" id="t-hol"><h2>${icon('calendar')}תפילות החג</h2>
-        ${hols.map((g) => `<div class="sub-h">${esc(g.label)} · ${esc(g.heb)}</div><div class="rows">${g.rows.map((r) => row(r.name, esc(r.time), [r.eve && 'בליל החג', r.note].filter(Boolean).join(' · '))).join('')}</div>`).join('')}</section>` : ''}`,
+        ${hols.flatMap((t) => t.sections).map((g) => `<div class="sub-h">${esc(g.label)} · ${g.eve ? 'אור ל' : ''}${esc(g.heb)}</div><div class="rows">${g.rows.map((r) => row(r.name, esc(r.time), r.note)).join('')}</div>`).join('')}</section>` : ''}`,
     ded: `${deds.length ? `<section class="card" id="t-ded"><h2>${icon('candle')}לעילוי נשמת</h2>
         ${deds.map((a) => `<div class="ann ${esc(a.style || '')} ${annClasses(a)}"${annStyle(a)}>${a.title ? `<h3>${esc(a.title)}</h3>` : ''}<p>${annBody(a.body)}</p></div>`).join('')}</section>` : ''}`,
     ann: `${anns.length ? `<section class="card" id="t-ann"><h2>${icon('megaphone')}הודעות <span class="pill">${anns.length}</span></h2>

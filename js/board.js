@@ -1,6 +1,7 @@
 // מנוע הלוח: שעון, פס עליון, רוטציית מסכים, פס גולל, מצב לילה ועבודה בלי אינטרנט.
 import { computeDay, fmtTime, tzParts, hhmmToMin, chanukaDay, NIGHTS_HE, shabbatChanukaLit } from './jewish.js';
 import { prayersForDay, weeklyPrayers, lessonsForDay } from './prayers.js';
+import { holidayTables } from './holiday-table.js';
 import { SCREENS, LIVE_SCREENS, tickerItems, nextPrayer } from './screens.js';
 import { load, subscribe } from './store.js';
 import { BUILD } from './build.js';
@@ -75,13 +76,18 @@ function buildCtx() {
   const p = tzParts(now, s.tz);
   const todayIso = `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
   const lctx = { candles: day.shabbat.candles, havdalah: day.shabbat.havdalah };
+  // כשיש שקופית נפרדת לתפילות החג, הלוח הרגיל נשאר רגיל – בלי תפילות החג בתוך "ימות החול"
+  const holSlide = (DATA.display.screens || []).some((x) => x.type === 'holidays' && x.enabled);
+  let tables = []; if (holSlide || params.get('screens')?.includes('holidays')) { try { tables = holidayTables(DATA, s, day.civil); } catch (e) { console.warn(e); } }
+  const regular = holSlide ? { ...DATA, prayers: (DATA.prayers || []).filter((x) => x.schedule !== 'holiday') } : DATA;
   ctx = {
+    holidayTables: tables,
     now, day, s, data: DATA, display: DATA.display, todayIso,
     prayersToday: prayersForDay(day, DATA, s),
     // אותו יום בלוח הרגיל (בלי ראש חודש/צום/חג) – כדי לדעת אם יש בכלל שינוי היום
     prayersRegular: prayersForDay(day, DATA, s, day.civil, [day.dow === 6 ? 'shabbat' : day.dow === 5 ? 'friday' : 'weekday']),
     lessonsToday: lessonsForDay(DATA, s, day.civil, lctx),
-    weekly: weeklyPrayers(day, DATA, s),
+    weekly: weeklyPrayers(day, regular, s),
   };
   return ctx;
 }
@@ -314,6 +320,14 @@ function fitText(root) {
       rows.style.gridTemplateRows = `repeat(${Math.ceil(rows.children.length / 2)}, auto)`;
       shrink(0.6);
     }
+  });
+  // הודעות (גרסה 2): מתחילים מהגודל המלא, ומקטינים כותרת וטקסט יחד רק אם אין מקום
+  if (isV2()) root.querySelectorAll('.ann-grid > .ann').forEach((card) => {
+    const parts = [...card.querySelectorAll(':scope > .t, :scope > .b')];
+    parts.forEach((x) => { x.style.fontSize = ''; });
+    const full = parts.map((x) => parseFloat(getComputedStyle(x).fontSize)), cs = getComputedStyle(card);
+    const over = () => [...card.children].reduce((n, c) => n + (c.offsetHeight ?? parseFloat(getComputedStyle(c).height) ?? 0), 0) + (card.children.length - 1) * (parseFloat(cs.rowGap) || 0) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) > card.clientHeight + 1 || parts.some((x) => x.scrollWidth > x.clientWidth + 1);
+    for (let z = 1; z > 0.3 && over(); z -= 0.03) parts.forEach((x, i) => { x.style.fontSize = `${(full[i] * z).toFixed(1)}px`; });
   });
   root.querySelectorAll('.halacha .x').forEach((x) => {
     const card = x.closest('.card');

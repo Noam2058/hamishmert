@@ -158,3 +158,12 @@
 .v2 .ps-chips span { color: #1b1408; background: linear-gradient(180deg, #f3dc9a, #d3a94e); text-shadow: none; }
 /* הטקסט מקבל את כל רוחב הכרטיס: בספארי תיבה ברוחב השורה הארוכה שוברת אותה בגלל עיגול פיקסלים */
 .v2 .ann .b { width: 100%; }
+/* המולד וראש חודש: גדול, לקריאה מרחוק */
+.v2 .molad .card h3 { font-size: 62px; }
+.v2 .molad .body.mo { gap: 18px; } .v2 .molad .card:first-child .body.mo { gap: 4px; }
+.v2 .molad .card { padding-bottom: 26px; }
+.v2 .mo-day { font-size: 88px; }
+.v2 .molad .time { font-size: 164px; }
+.v2 .mo-ch { font-size: 62px; line-height: 1.1; }
+.v2 .mo-rc { font-size: 78px; } .v2 .mo-rc span { font-size: 56px; margin-inline-start: 18px; }
+.v2 .mo-note { font-size: 46px; line-height: 1.2; margin-top: 10px; }

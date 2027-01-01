@@ -165,7 +165,7 @@
 .v2 .mo-day { font-size: 88px; }
 .v2 .molad .time { font-size: 164px; }
 .v2 .mo-ch { font-size: 62px; line-height: 1.1; }
-.v2 .mo-rc { font-size: 78px; } .v2 .mo-rc span { font-size: 56px; margin-inline-start: 18px; }
+.v2 .mo-rc { font-size: 78px; }
 .v2 .mo-note { font-size: 46px; line-height: 1.2; margin-top: 10px; }
 /* פרשת השבוע: תמיד באותו גובה, קרוב לראש הפס, גם כשאין שורת מועד מתחתיה */
 .v2 .band .side.left { align-self: start; padding-top: 22px; }

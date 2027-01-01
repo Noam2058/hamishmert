@@ -493,7 +493,7 @@ export const SCREENS = {
           <div class="mo-note">לפי שעון ירושלים</div></div></section>
         <section class="card"><h3>ראש חודש ${esc(m.month)}</h3><div class="body mo">
           <div class="mo-day">${esc(rcDays)}</div>
-          ${m.rc.map((r) => `<div class="mo-rc"><b>${esc(r.heb)}</b> <span>${esc(r.civil)}</span></div>`).join('')}
+          ${m.rc.map((r) => `<div class="mo-rc"><b>${esc(r.heb)}</b></div>`).join('')}
           <div class="mo-note">יהי רצון שיחדש עלינו חודש טוב</div></div></section>
       </div>`;
   },

@@ -495,7 +495,7 @@ html, body, #viewport { touch-action: manipulation; -webkit-tap-highlight-color:
 .mo-day { font: 900 56px/1.15 var(--display); }
 .molad .time { font: 900 120px/1 var(--display); color: var(--time-ink); font-variant-numeric: tabular-nums; direction: ltr; }
 .mo-ch { font: 700 44px var(--display); color: var(--ink-soft); }
-.mo-rc { font: 700 46px var(--display); } .mo-rc span { font: 600 32px var(--body); color: var(--ink-soft); margin-inline-start: 10px; }
+.mo-rc { font: 700 46px var(--display); }
 .mo-note { font: 600 28px var(--body); color: var(--ink-soft); margin-top: 8px; }
 
 /* ---------- מסך הכניסה (ימים רגילים) ---------- */
